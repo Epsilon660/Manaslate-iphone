@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Manaslate">
+<meta name="theme-color" content="#0b1220">
+<meta name="color-scheme" content="dark">
+<title>Manaslate</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <div id="install" class="hide"><b>Install Manaslate:</b> in Safari tap the Share button, then <b>Add to Home Screen</b>. Open it from the new icon so your characters are kept.</div>
+  <header class="hero" id="hero"></header>
+  <main id="main"></main>
+</div>
+<button id="diceFab" aria-label="Dice"></button>
+<nav id="tabs"></nav>
+<div id="roll" role="status" aria-live="polite"></div>
+<div id="layer"></div>
+<div id="toast"></div>
+<script src="srd.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
