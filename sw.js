@@ -1,7 +1,7 @@
 /* Manaslate offline copy. Only caches named "manaslate-..." are ever touched: the other apps on
    epsilon660.github.io keep theirs. World Anvil requests always go to the network; the Codex keeps its own copies. */
 const PREFIX = "manaslate-";
-const CACHE = PREFIX + "202612162212";
+const CACHE = PREFIX + "202612162329";
 const FILES = ["./", "app.css", "app.js", "core.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "srd.js"];
 const FRESH = /\/(|index\.html|[a-z]+\.js|app\.css|manifest\.webmanifest)$/;   // app files: newest when online
 

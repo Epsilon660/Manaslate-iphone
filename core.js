@@ -2,10 +2,10 @@
    No user interface here; app.js draws the screens. */
 "use strict";
 
-const APP_VERSION = "1.0";
+const APP_VERSION = "1.0.1";
 /* The key relay that holds the World Anvil application key. Not a secret: it only works together with each
    player's own World Anvil token. Filled in from version.json ("relay_url") by build.py. */
-const DEFAULT_RELAY = "";
+const DEFAULT_RELAY = "https://manaslate-relay.warhammer40roleplay.workers.dev";
 
 const IS_ANDROID = !!window.AndroidBridge;
 const IS_STANDALONE = IS_ANDROID || window.navigator.standalone === true ||
