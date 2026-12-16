@@ -3,6 +3,9 @@
 
 /* ---------------- What's new (newest first; add an entry every release) ---------------- */
 const CHANGES = [
+  { v: "1.0.1", notes: [
+    "Aethel Codex now connects on its own: the campaign relay is built in, so players only paste their World Anvil token in More > World Anvil.",
+  ] },
   { v: "1.0", notes: [
     "First release: full character sheet with automatic math, tap to roll for checks, saves, skills, attacks and spells.",
     "Inventory with coins, weight, equipped and attuned items, and charges.",
