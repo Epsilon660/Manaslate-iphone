@@ -3,6 +3,15 @@
 
 /* ---------------- What's new (newest first; add an entry every release) ---------------- */
 const CHANGES = [
+  { v: "1.1", notes: [
+    "Codex: browse by group (Places, People, Factions, Items, Magic and lore, History) instead of one long list.",
+    "Places filter by nation, region and terrain, and filters combine. Sync reads every article once so this works offline too.",
+    "Articles: names of other articles are tappable links, headings show as headings, and pictures show (once your game master updates the relay). World Anvil housekeeping fields are hidden.",
+    "Add to inventory from Aethel lists only items.",
+    "Themes for the nations of Vel'Zheran in their map colors, a darker Draven Empire, a Silver Moon theme, 7 new fonts and 9 new emblems.",
+    "Arrange sheet: drag sections on the real sheet, make them full or half width or folded, and hide them.",
+    "New character from a photo of a paper sheet, with a review screen to fix anything misread.",
+  ] },
   { v: "1.0.1", notes: [
     "Aethel Codex now connects on its own: the campaign relay is built in, so players only paste their World Anvil token in More > World Anvil.",
   ] },
@@ -18,19 +27,34 @@ const CHANGES = [
 
 /* ---------------- Themes ---------------- */
 const PRESETS = {
-  glowstone: { name: "Glowstone", bg: "#0b1220", card: "#121c2e", accent: "#4fd6ff", accent2: "#8a7dff", texture: "glyphs", font: "serif", style: "solid" },
-  arcflame: { name: "Arcflame", bg: "#140d0a", card: "#221612", accent: "#ff8a3d", accent2: "#ffd166", texture: "embers", font: "serif", style: "plate" },
-  manarail: { name: "Manarail Brass", bg: "#12100c", card: "#1e1a13", accent: "#d4a64a", accent2: "#7fb8a4", texture: "rails", font: "engraved", style: "etched" },
-  draven: { name: "Draven Imperial", bg: "#0e0a0b", card: "#1c1215", accent: "#d63a46", accent2: "#d4af5a", texture: "none", font: "engraved", style: "etched" },
-  ashkir: { name: "Ashkir Dominion", bg: "#13110e", card: "#211c16", accent: "#e0b35a", accent2: "#3fb6a8", texture: "glyphs", font: "serif", style: "solid" },
-  drenn: { name: "Free Cities of Drenn", bg: "#0b1210", card: "#13201b", accent: "#5fd38d", accent2: "#e3c26b", texture: "circuit", font: "sans", style: "glass" },
-  kaelidorr: { name: "Kaelidorr High Mage", bg: "#100c18", card: "#1b1529", accent: "#b58cff", accent2: "#e6d9ff", texture: "glyphs", font: "serif", style: "glass" },
-  blight: { name: "Blightvein", bg: "#0c0e0a", card: "#161a12", accent: "#9be14a", accent2: "#d0408f", texture: "veins", font: "mono", style: "solid" },
-  skyship: { name: "First Airship", bg: "#0a1018", card: "#121b29", accent: "#9fc8ff", accent2: "#f2f2f2", texture: "rails", font: "sans", style: "plate" },
+  glowstone: { name: "Glowstone", bg: "#0b1220", card: "#121c2e", accent: "#4fd6ff", accent2: "#8a7dff", texture: "glyphs", font: "serif", style: "solid", sigil: "crystal" },
+  skyship: { name: "First Airship", bg: "#0a1018", card: "#121b29", accent: "#9fc8ff", accent2: "#f2f2f2", texture: "rails", font: "sans", style: "plate", sigil: "ship" },
+  manarail: { name: "Manarail Brass", bg: "#12100c", card: "#1e1a13", accent: "#d4a64a", accent2: "#7fb8a4", texture: "rails", font: "engraved", style: "etched", sigil: "gear" },
+  arcflame: { name: "Arcflame", bg: "#140d0a", card: "#221612", accent: "#ff8a3d", accent2: "#ffd166", texture: "embers", font: "serif", style: "plate", sigil: "flame" },
+  blight: { name: "Blightvein", bg: "#0c0e0a", card: "#161a12", accent: "#9be14a", accent2: "#d0408f", texture: "veins", font: "mono", style: "solid", sigil: "leaf" },
+  /* Nations of Vel'Zheran, colored like their borders on the campaign map. */
+  draven: { name: "Draven Empire", bg: "#0c0811", card: "#181021", accent: "#8a4fd8", accent2: "#c9a24a", texture: "glyphs", font: "cinzel", style: "etched", sigil: "tower" },
+  ashkir: { name: "Ashkir Dominion", bg: "#120b09", card: "#21140f", accent: "#e8562e", accent2: "#d8c7a8", texture: "embers", font: "pirata", style: "plate", sigil: "claw" },
+  drenn: { name: "Free Cities of Drenn", bg: "#110f08", card: "#1f1b10", accent: "#e6c34a", accent2: "#7cc36a", texture: "circuit", font: "marcellus", style: "glass", sigil: "coin" },
+  dovaryn: { name: "Principality of Dovaryn", bg: "#09100b", card: "#122017", accent: "#4fb36a", accent2: "#e5d08a", texture: "none", font: "uncial", style: "etched", sigil: "oath" },
+  trenval: { name: "Republic of Trenval", bg: "#08101a", card: "#10202e", accent: "#4cb8ea", accent2: "#dfe9f2", texture: "none", font: "cormorant", style: "glass", sigil: "wave" },
+  sapphire: { name: "Sapphire League", bg: "#0a0c18", card: "#141a2e", accent: "#5a86ee", accent2: "#c3b8f0", texture: "glyphs", font: "imfell", style: "solid", sigil: "gem" },
+  compact: { name: "Eastward Compact", bg: "#0b0e10", card: "#161c20", accent: "#8fa6b8", accent2: "#4fc3b0", texture: "rails", font: "marcellus", style: "plate", sigil: "compass" },
+  kaelidorr: { name: "Kaelidorr High Mage", bg: "#100c18", card: "#1b1529", accent: "#b58cff", accent2: "#e6d9ff", texture: "glyphs", font: "metamorphous", style: "glass", sigil: "rune" },
+  silvermoon: { name: "Silver Moon", bg: "#080b16", card: "#121829", accent: "#c9d6ff", accent2: "#8fb0ff", texture: "stars", font: "cormorant", style: "glass", sigil: "moonstars" },
 };
+const NATION_THEMES = ["draven", "ashkir", "drenn", "dovaryn", "trenval", "sapphire", "compact", "kaelidorr"];
+/* Bundled fonts (SIL Open Font License, in fonts/) plus the phone's own. */
 const FONTS = {
   serif: ["Old book", '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif'],
   engraved: ["Engraved", '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif'],
+  cinzel: ["Imperial", '"MS Cinzel", "Iowan Old Style", Georgia, serif'],
+  uncial: ["Knightly", '"MS Uncial", "Iowan Old Style", Georgia, serif'],
+  pirata: ["Dominion", '"MS Pirata", "Iowan Old Style", Georgia, serif'],
+  marcellus: ["Guild hall", '"MS Marcellus", "Iowan Old Style", Georgia, serif'],
+  cormorant: ["Moonlit", '"MS Cormorant", "Iowan Old Style", Georgia, serif'],
+  imfell: ["Chronicle", '"MS Fell", "Iowan Old Style", Georgia, serif'],
+  metamorphous: ["Arcane", '"MS Metamorphous", "Iowan Old Style", Georgia, serif'],
   sans: ["Clean", '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif'],
   mono: ["Glyphwork", 'ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace'],
 };
@@ -42,6 +66,7 @@ function textureCss(name, accent) {
     rails: `<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><g stroke='${a}' stroke-opacity='.06' stroke-width='2'><path d='M0 60L60 0M-15 15L15 -15M45 75L75 45'/></g></svg>`,
     circuit: `<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><g fill='none' stroke='${a}' stroke-opacity='.07' stroke-width='1.2'><path d='M0 20h30l10 10h30l10-10h20M20 100V70l10-10V40M70 100V80l10-10h20'/><circle cx='30' cy='40' r='3'/><circle cx='80' cy='70' r='3'/></g></svg>`,
     embers: `<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><g fill='${a}' fill-opacity='.09'><circle cx='10' cy='20' r='1.6'/><circle cx='60' cy='12' r='1'/><circle cx='40' cy='60' r='2'/><circle cx='80' cy='75' r='1.3'/><circle cx='22' cy='82' r='1'/></g></svg>`,
+    stars: `<svg xmlns='http://www.w3.org/2000/svg' width='110' height='110'><g fill='${a}' fill-opacity='.12'><circle cx='12' cy='18' r='1.2'/><circle cx='70' cy='9' r='.8'/><circle cx='48' cy='52' r='1.5'/><circle cx='95' cy='60' r='1'/><circle cx='25' cy='90' r='.9'/><circle cx='80' cy='98' r='1.3'/></g></svg>`,
     veins: `<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><g fill='none' stroke='${a}' stroke-opacity='.07' stroke-width='1.4'><path d='M0 30c30 10 40-20 70 0s40 30 70 10M20 140c10-30 40-40 30-70M100 140c-10-20 10-40 0-60'/></g></svg>`,
   };
   return svgs[name] ? `url("data:image/svg+xml,${svgs[name].replace(/</g, "%3C").replace(/>/g, "%3E").replace(/#/g, "%23")}")` : "none";
@@ -80,7 +105,7 @@ function applyTheme() {
   r.setProperty("--radius", clamp(int(t.radius, 14), 0, 26) + "px");
   r.setProperty("--glow", String(clamp(int(t.glow, 35), 0, 100) / 100));
   r.setProperty("--texture", textureCss(t.texture, accent));
-  document.body.className = ["style-" + (t.style || "solid"), t.font === "engraved" ? "engraved" : "", t.density === "compact" ? "compact" : ""].join(" ");
+  document.body.className = ["style-" + (t.style || "solid"), ["engraved", "cinzel"].includes(t.font) ? "engraved" : "", t.density === "compact" ? "compact" : ""].join(" ");
   const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = bg;
 }
 
@@ -97,6 +122,16 @@ const SIGILS = {
   shield: '<path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z"/><path d="M12 7v10M8 11h8"/>',
   leaf: '<path d="M5 19c0-9 6-15 15-15 0 9-6 15-15 15zM5 19l9-9"/>',
   star: '<path d="M12 2l3 7 7 .6-5.4 4.6 1.7 7L12 17.4 5.7 21.2l1.7-7L2 9.6 9 9z"/>',
+  tower: '<path d="M7 22V9l-2-2V3h3v2h2V3h4v2h2V3h3v4l-2 2v13z"/><path d="M10 22v-5a2 2 0 0 1 4 0v5M12 10v3"/>',
+  claw: '<path d="M5 21c2-6 1-11-1-16M10 21c1-6 1-12-1-18M15 21c0-6 1-11 3-16M19 21c-1-4 0-7 2-10"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 8.5v7M10 10.5h3a1.5 1.5 0 0 1 0 3h-3"/>',
+  oath: '<path d="M12 2v14M9 5h6M12 16l-2 3h4z"/><path d="M4 14c2 4 5 6 8 6s6-2 8-6"/><path d="M5 9h3M16 9h3"/>',
+  wave: '<path d="M2 9c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-1M2 14c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-1M2 19c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-1"/>',
+  gem: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 18M15 3l-3 18"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>',
+  moonstars: '<path d="M16 19a8 8 0 1 1 0-14 6.5 6.5 0 0 0 0 14z"/><path d="M19 7l.6 1.4L21 9l-1.4.6L19 11l-.6-1.4L17 9l1.4-.6zM20 14l.4.9.9.4-.9.4-.4.9-.4-.9-.9-.4.9-.4z"/>',
+  scroll: '<path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 0 2 2H8a2 2 0 0 1-2-2V4z"/><path d="M6 4a2 2 0 0 0-2 2v2h2M10 9h6M10 13h6"/>',
+  mountain: '<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 10.5l1.5 1.5 1.5-1.5"/>',
 };
 const sigilSvg = k => `<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${SIGILS[k] || SIGILS.eye}</svg>`;
 
@@ -105,9 +140,9 @@ const TIPS = {
   sheet: ["Your character sheet", ["Tap any ability, save or skill to roll it.", "Use the HP buttons for damage and healing; temporary HP is used up first.", "The pencil at the top edits your character. More > Theme studio makes the sheet your own."]],
   actions: ["Actions and spells", ["Tap the to-hit number to roll the attack and its damage together. A natural 20 doubles the damage dice.", "Tap a spell slot pip to spend or get it back.", "Short and long rests reset slots, trackers and hit dice for you."]],
   gear: ["Your gear", ["Add items from the rules, from the Aethel Codex, or make your own.", "Equipped armor and shields set your AC automatically.", "Hold nothing: tap an item for details, charges, and turning it into an attack."]],
-  codex: ["The Aethel Codex", ["Everything here comes from the campaign's World Anvil, using your own World Anvil token, so you only see what you've been shown.", "Articles you open are saved on your phone for when you have no signal.", "Switch to Rules for spells, items and conditions from the free 5e rules."]],
+  codex: ["The Aethel Codex", ["Everything here comes from the campaign's World Anvil, using your own World Anvil token, so you only see what you've been shown.", "Pick a group like Places or People, then tap filters to narrow it down. Filters combine: a nation plus Mountains shows that nation's ranges.", "Underlined names in an article open that article. Switch to Rules for spells, items and conditions."]],
   more: ["More", ["Switch or add characters, change the theme, connect World Anvil and back up your data here."]],
-  theme: ["Theme studio", ["Pick a faction look or set every color yourself.", "Apply it to this character only, or make it the default for all.", "Sheet layout lets you reorder and hide sections."]],
+  theme: ["Theme studio", ["Pick a faction look or set every color yourself.", "Apply it to this character only, or make it the default for all.", "Nations of Vel'Zheran use the colors of their borders on the campaign map.", "Arrange sheet (More, or the bottom of the Sheet) lets you drag, size and hide sections."]],
   dice: ["Dice", ["Tap dice to build a roll, or type one like 2d6+3 or 4d6kh3.", "Advantage and disadvantage stay on until you change them."]],
 };
 
@@ -323,7 +358,7 @@ function renderTabs() {
   $$("#tabs button").forEach(b => (b.onclick = () => go(b.dataset.tab)));
   $("#diceFab").innerHTML = svg("d20");
 }
-function go(tab) { currentTab = tab; editMode = false; window.scrollTo(0, 0); renderTabs(); render(); }
+function go(tab) { currentTab = tab; editMode = false; if (tab !== "sheet") layoutEdit = false; window.scrollTo(0, 0); renderTabs(); render(); }
 function render() {
   const c = State.char;
   const main = $("#main");
@@ -335,8 +370,12 @@ function render() {
   }
   renderHero();
   const fn = { sheet: renderSheet, actions: renderActions, gear: renderGear, codex: renderCodex, more: renderMore }[currentTab];
+  // Sideways chip rows keep their place when the screen redraws.
+  const sx = $$(".scrollx", main).map(x => x.scrollLeft);
   main.innerHTML = tipHtml(currentTab) + fn();
+  $$(".scrollx", main).forEach((x, i) => { if (sx[i]) x.scrollLeft = sx[i]; });
   if (currentTab === "codex") mountCodex();
+  if (currentTab === "sheet" && layoutEdit) mountLayoutEdit();
 }
 function renderHero() {
   const c = State.char; const t = currentTheme();
@@ -357,19 +396,66 @@ function tipHtml(key) {
 /* ---------------- Sheet tab ---------------- */
 const SECTIONS = [["vitals", "Vitals"], ["pins", "Quick bar"], ["abilities", "Abilities"], ["saves", "Saving throws"], ["skills", "Skills"],
   ["conditions", "Conditions"], ["trackers", "Trackers"], ["senses", "Senses and proficiencies"], ["features", "Features and traits"], ["story", "Story and personality"], ["notes", "Notes"]];
+/* Sizes a section can take on the sheet: whole row, half a row (two side by side), or folded to its title. */
+const SIZES = [["full", "Full"], ["half", "Half"], ["fold", "Folded"]];
+const DEFAULT_SIZE = { vitals: "full", pins: "full", abilities: "full", saves: "full", skills: "full", conditions: "full", trackers: "full", senses: "full", features: "full", story: "full", notes: "full" };
+let layoutEdit = false; const unfolded = new Set();
 function sheetLayout() {
   const c = State.char; const l = (c && c.layout) || State.settings.globalLayout || {};
   const order = (l.order || []).filter(k => SECTIONS.some(s => s[0] === k));
   for (const [k] of SECTIONS) if (!order.includes(k)) order.push(k);
-  return { order, hidden: l.hidden || {} };
+  return { order, hidden: Object.assign({}, l.hidden || {}), size: Object.assign({}, DEFAULT_SIZE, l.size || {}) };
 }
+function saveLayout(L) { const c = State.char; const l = { order: L.order, hidden: L.hidden, size: L.size }; if (c) c.layout = l; else State.settings.globalLayout = l; saveNow(); }
 function renderSheet() {
   const c = State.char; const L = sheetLayout();
   let out = backupDue() ? `<div class="card nudge"><h2>Back up your characters</h2><p class="small" style="margin:0">Your sheet only lives on this phone. ${IS_ANDROID ? "" : "Deleting the Home Screen icon erases it. "}A backup takes a few seconds.</p>
     <div class="btnrow"><button class="btn sm primary" data-act="backup">Back up now</button><button class="btn sm ghost" data-act="backupLater">Later</button></div></div>` : "";
   const parts = { vitals: vitalsHtml, pins: pinsHtml, abilities: abilitiesHtml, saves: savesHtml, skills: skillsHtml, conditions: conditionsHtml, trackers: trackersHtml, senses: sensesHtml, story: storyHtml, features: () => textSection("features", "Features and traits", "Class features, feats, ancestry traits, glyph bonds..."), notes: () => textSection("notes", "Notes", "Allies, debts, rumors from the manarail...") };
-  for (const k of L.order) if (!L.hidden[k] && parts[k]) out += parts[k](c);
+  if (layoutEdit) out = `<div class="card editbar"><h2>Arrange your sheet</h2><p class="small" style="margin:0 0 8px">Drag the <b>\u2630</b> handle to move a section. Pick Full, Half or Folded to size it, and the eye to hide or show it.</p>
+    <div class="btnrow"><button class="btn sm" data-act="layoutReset">Reset</button><button class="btn sm primary" data-act="layoutDone">Done</button></div></div>`;
+  out += `<div class="sheetgrid${layoutEdit ? " editing" : ""}">`;
+  for (const k of L.order) {
+    if (!parts[k] || (L.hidden[k] && !layoutEdit)) continue;
+    const size = L.size[k] || "full"; const title = SECTIONS.find(x => x[0] === k)[1];
+    const folded = size === "fold" && !unfolded.has(k) && !layoutEdit;
+    const inner = folded ? `<button class="card foldcard" data-act="unfold" data-k="${k}"><h2>${esc(title)} <small class="grow"></small><small>Tap to open</small></h2></button>` : parts[k](c);
+    const tools = layoutEdit ? `<div class="tiletools"><button class="handle" data-drag="${k}" aria-label="Move ${esc(title)}">\u2630</button><b class="grow">${esc(title)}</b>
+      ${SIZES.map(([z, l]) => `<button class="szbtn ${size === z ? "on" : ""}" data-act="tileSize" data-k="${k}" data-z="${z}">${l}</button>`).join("")}
+      <button class="szbtn eye ${L.hidden[k] ? "" : "on"}" data-act="tileHide" data-k="${k}" aria-label="${L.hidden[k] ? "Show" : "Hide"} ${esc(title)}">${L.hidden[k] ? "Hidden" : "Shown"}</button></div>` : "";
+    out += `<div class="tile size-${layoutEdit && size === "fold" ? "full" : size}${L.hidden[k] ? " off" : ""}" data-sec="${k}">${tools}<div class="tilebody">${inner}</div></div>`;
+  }
+  out += `</div>`;
+  if (!layoutEdit) out += `<div class="btnrow" style="justify-content:center;margin-top:4px"><button class="btn sm ghost" data-act="layout">Arrange sheet</button></div>`;
   return out;
+}
+/* Dragging a section by its handle: the tile follows the finger and the others make room. */
+function mountLayoutEdit() {
+  const grid = $(".sheetgrid.editing"); if (!grid) return;
+  grid.addEventListener("pointerdown", e => {
+    const h = e.target.closest("[data-drag]"); if (!h) return;
+    e.preventDefault();
+    const tile = h.closest(".tile"); const r0 = tile.getBoundingClientRect();
+    const ph = document.createElement("div"); ph.className = tile.className + " ph"; ph.style.height = r0.height + "px";
+    tile.after(ph); tile.classList.add("dragging");
+    Object.assign(tile.style, { position: "fixed", left: r0.left + "px", top: r0.top + "px", width: r0.width + "px", zIndex: 60, pointerEvents: "none" });
+    const dy0 = e.clientY - r0.top; const dx0 = e.clientX - r0.left; let lastY = e.clientY; let scroller = 0;
+    const move = ev => {
+      lastY = ev.clientY;
+      tile.style.top = (ev.clientY - dy0) + "px"; tile.style.left = (ev.clientX - dx0) + "px";
+      const over = document.elementFromPoint(ev.clientX, ev.clientY); const t = over && over.closest(".sheetgrid .tile:not(.dragging):not(.ph)");
+      if (t) { const r = t.getBoundingClientRect(); const after = t.classList.contains("size-half") ? ev.clientX > r.left + r.width / 2 : ev.clientY > r.top + r.height / 2; after ? t.after(ph) : t.before(ph); }
+    };
+    const edge = () => { const H = window.innerHeight; const v = lastY < 90 ? -12 : lastY > H - 150 ? 12 : 0; if (v) window.scrollBy(0, v); scroller = requestAnimationFrame(edge); };
+    scroller = requestAnimationFrame(edge);
+    const up = () => {
+      cancelAnimationFrame(scroller);
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+      ph.replaceWith(tile); tile.removeAttribute("style"); tile.classList.remove("dragging");
+      const L = sheetLayout(); L.order = $$(".sheetgrid .tile", document).map(x => x.dataset.sec); saveLayout(L); buzz();
+    };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+  });
 }
 function vitalsHtml(c) {
   const hp = c.hp; const pct = clamp(hp.max ? (hp.cur / hp.max) * 100 : 0, 0, 100);
@@ -547,13 +633,7 @@ function renderCodex() {
       <ol class="small" style="padding-left:20px;line-height:1.5"><li>${WA.relay() ? "The campaign relay is set." : "Open the invite link from your game master (or paste it in More > World Anvil)."}</li><li>On World Anvil, make a personal API token and paste it in More > World Anvil.</li><li>Tap Sync.</li></ol>
       <button class="btn primary" data-act="waSettings">Set up World Anvil</button></div>`;
   }
-  const classes = [...new Set(Codex.list.map(a => a.cls).filter(Boolean))].sort();
-  const cats = [...new Set(Codex.list.map(a => a.cat).filter(Boolean))].sort();
-  return seg + head + `<div class="row" style="margin-bottom:8px"><div class="grow small mute">${Codex.list.length ? `${Codex.list.length} articles${Codex.syncedAt ? ", synced " + ago(Codex.syncedAt) : ""}` : "Nothing synced yet."}</div>
-    <button class="btn sm" data-act="codexSync" ${connected ? "" : "disabled"}>${svg("sync").replace("<svg", '<svg width="16" height="16" style="stroke:currentColor;fill:none;stroke-width:2"')} Sync</button></div>
-    ${classes.length > 1 || cats.length ? `<div class="scrollx" style="margin-bottom:8px"><button class="chip ${!codexFilter ? "on" : ""}" data-act="codexFilter" data-k="">All</button>${classes.map(k => `<button class="chip ${codexFilter === "t:" + k ? "on" : ""}" data-act="codexFilter" data-k="t:${esc(k)}">${esc(k)}</button>`).join("")}${cats.map(k => `<button class="chip ${codexFilter === "c:" + k ? "on" : ""}" data-act="codexFilter" data-k="c:${esc(k)}">${esc(k)}</button>`).join("")}</div>` : ""}
-    <div class="searchbox"><input id="cq" type="search" placeholder="Search Aethel: items, places, factions..." value="${esc(codexQuery)}" autocomplete="off"></div><div id="cres"></div>
-    <p class="small mute">Content from World Anvil. Manaslate isn't made by World Anvil.</p>`;
+  return seg + renderCodexAethel(head);
 }
 function ago(t) {
   const s = (Date.now() - t) / 1000;
@@ -571,13 +651,8 @@ function mountCodex() {
       res.innerHTML = list.length ? `<div class="card"><div class="list">${list.map(x => `<button class="li" data-act="rulesView" data-k="${rulesKind}" data-n="${esc(x.n)}"><span class="t"><b>${esc(x.n)}</b><span class="mute">${esc(rulesLine(rulesKind, x))}</span></span></button>`).join("")}</div></div>` : `<div class="empty">No match.</div>`;
       return;
     }
-    let list = Codex.list;
-    if (codexFilter.startsWith("t:")) list = list.filter(a => a.cls === codexFilter.slice(2));
-    if (codexFilter.startsWith("c:")) list = list.filter(a => a.cat === codexFilter.slice(2));
-    list = q.value.trim() ? search(list, q.value, a => a.title + " " + a.tags, 100) : list.slice().sort((a, b) => a.title.localeCompare(b.title)).slice(0, 200);
-    res.innerHTML = list.length ? `<div class="card"><div class="list">${list.map(a => `<button class="li" data-act="waView" data-id="${esc(a.id)}"><span class="t"><b>${esc(a.title)}</b><span class="mute">${esc([a.cls, a.cat].filter(Boolean).join(" \u00b7 "))}</span></span></button>`).join("")}</div></div>`
-      : `<div class="empty">${Codex.list.length ? "No match. Try fewer letters." : "Sync to pull the Codex from World Anvil."}</div>`;
   };
+  if (codexMode !== "rules") { mountCodexAethel(); return; }
   q.addEventListener("input", draw); draw();
 }
 function rulesLine(kind, x) {
@@ -593,7 +668,7 @@ function renderMore() {
   return `<div class="card"><h2>Characters <small class="grow"></small><button class="btn sm" data-act="newChar">+ New</button></h2><div class="list">${State.chars.map(c => `
     <div class="li"><button class="t" style="background:none;border:0;text-align:left;padding:0" data-act="switchChar" data-id="${c.id}"><b>${esc(c.name)}</b><span class="mute">${esc(c.classes.map(k => k.name + " " + k.level).join(" / "))}${c.id === State.activeId ? " \u00b7 playing now" : ""}</span></button>
     <button class="btn sm ghost" data-act="charMenu" data-id="${c.id}">\u2022\u2022\u2022</button></div>`).join("") || `<p class="mute small">No characters yet.</p>`}</div></div>
-  <div class="card"><h2>Make it yours</h2><div class="grid2"><button class="btn" data-act="themeStudio">Theme studio</button><button class="btn" data-act="layout">Sheet layout</button></div></div>
+  <div class="card"><h2>Make it yours</h2><div class="grid2"><button class="btn" data-act="themeStudio">Theme studio</button><button class="btn" data-act="layout">Arrange sheet</button></div></div>
   <div class="card"><h2>World Anvil</h2><p class="small" style="margin-top:0">${WA.ready() ? `Connected${s.waUser ? " as <b>" + esc(s.waUser) + "</b>" : ""}.` : WA.relay() ? "Campaign relay set. Add your World Anvil token." : "Not connected yet."}</p><button class="btn" data-act="waSettings">World Anvil settings</button></div>
   <div class="card"><h2>Backup</h2><p class="small" style="margin-top:0">${s.lastBackup ? "Last backup " + ago(s.lastBackup) + "." : "No backup yet."} One file holds every character and your themes. Your World Anvil token is never in it.</p>
     <div class="grid2"><button class="btn primary" data-act="backup">Back up</button><button class="btn" data-act="restore">Restore</button></div></div>
@@ -831,11 +906,13 @@ function addItemSheet(startMode) {
         }
         if (mode === "aethel") {
           if (!Codex.list.length) { ib.innerHTML = `<div class="empty">The Aethel Codex is empty on this phone. ${WA.ready() ? "Sync it in the Codex tab." : "Connect World Anvil in More first."}</div>`; return; }
-          ib.innerHTML = `<input id="xq2" type="search" placeholder="Search Aethel items and articles"><div class="scrollx" style="margin:8px 0"><button class="chip on" data-only="1">Items first</button></div><div id="xr"></div>`;
+          const items = waItems();
+          if (!items.length) { ib.innerHTML = `<div class="empty">No Aethel items are revealed to you yet.</div>`; return; }
+          ib.innerHTML = `<input id="xq2" type="search" placeholder="Search Aethel items"><div id="xr" style="margin-top:8px"></div>`;
           const go2 = () => {
-            const q = $("#xq2", el).value; let list = Codex.list;
-            list = q.trim() ? search(list, q, a => a.title + " " + a.tags, 60) : list.filter(a => /item/i.test(a.cls)).concat(list.filter(a => !/item/i.test(a.cls))).slice(0, 80);
-            $("#xr", el).innerHTML = `<div class="list">${list.map(a => `<div class="li"><span class="t"><b>${esc(a.title)}</b><span class="mute">${esc([a.cls, a.cat].filter(Boolean).join(" \u00b7 "))}</span></span><button class="btn sm" data-wa="${esc(a.id)}">Add</button></div>`).join("")}</div>`;
+            const q = $("#xq2", el).value;
+            const list = q.trim() ? search(items, q, a => a.title + " " + a.tags, 80) : items.slice().sort((a, b) => a.title.localeCompare(b.title));
+            $("#xr", el).innerHTML = list.length ? `<div class="list">${list.map(a => `<div class="li"><span class="t"><b>${esc(a.title)}</b><span class="mute">${esc([clsName(a.cls), a.cat].filter(Boolean).join(" \u00b7 "))}</span></span><button class="btn sm" data-wa="${esc(a.id)}">Add</button></div>`).join("")}</div>` : `<div class="empty">No match.</div>`;
           };
           $("#xq2", el).addEventListener("input", go2); go2();
           return;
@@ -950,15 +1027,17 @@ async function viewArticle(id) {
     }
   }
   const p = articleParts(art);
-  el.innerHTML = `${p.cover ? `<img class="cover" src="${esc(p.cover)}" alt="" onerror="this.remove()">` : ""}
-    <div class="chips">${[art.entityClass || meta.cls, meta.cat].filter(Boolean).map(x => `<span class="badge acc" style="margin:0 6px 6px 0">${esc(x)}</span>`).join("")}</div>
+  el.innerHTML = `${p.cover ? `<img class="cover" src="${esc(p.cover)}" alt="" onerror="this.remove()">` : p.coverId ? `<span class="waimgph cover" data-img="${esc(p.coverId)}"></span>` : ""}
+    <div class="chips">${[clsName(art.entityClass || meta.cls), meta.cat].filter(Boolean).map(x => `<span class="badge acc" style="margin:0 6px 6px 0">${esc(x)}</span>`).join("")}</div>
     ${p.excerpt ? `<p class="prose" style="color:var(--accent2);font-family:var(--font);font-style:italic">${esc(p.excerpt)}</p>` : ""}
     ${p.facts.length ? `<div class="card"><dl class="facts">${p.facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl></div>` : ""}
     <div class="prose">${p.body}</div>
     ${p.sections.map(([k, v]) => `<h3 style="color:var(--accent);font-size:1rem;margin:16px 0 6px">${esc(k)}</h3><div class="prose">${v}</div>`).join("")}
     ${note ? `<p class="small mute">${note}</p>` : `<p class="small mute">Saved on this phone ${ago(art._savedAt || Date.now())}.</p>`}
     <div class="btnrow">${State.char ? `<button class="btn primary" data-additem>Add to inventory</button>` : ""}${art.url ? `<a class="btn" href="${esc(art.url)}" target="_blank" rel="noopener">Open on World Anvil</a>` : ""}</div>`;
+  Images.fill(el);
   const b = $("[data-additem]", el);
+  if (b && !ITEM_CLASSES.includes(art.entityClass || meta.cls)) b.remove();
   if (b) b.onclick = async () => { b.disabled = true; try { const n = await addItemFromWa(State.char, id); toast(n + " added to your inventory."); b.textContent = "Added"; } catch (e) { b.disabled = false; toast(e.message, 3500); } };
 }
 function viewRules(kind, name) {
@@ -1039,14 +1118,14 @@ function themeStudio() {
   let t = Object.assign({}, currentTheme(), start);
   const preview = () => { if (c) c.theme = t; else State.settings.globalTheme = t; applyTheme(); renderHero(); };
   const body = () => `${tipHtml("theme")}
-    <h3 style="color:var(--accent);margin:4px 0 8px">Looks of Aethel</h3>
-    <div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="preset ${t.preset === k ? "on" : ""}" data-p="${k}" style="background:${p.card};color:#eef;border-color:${t.preset === k ? p.accent : "transparent"}"><b style="color:${p.accent}">${p.name}</b><div class="sw"><i style="background:${p.accent}"></i><i style="background:${p.accent2}"></i><i style="background:${p.bg};border:1px solid #fff3"></i></div></button>`).join("")}</div>
+    ${[["Looks of Aethel", k => !NATION_THEMES.includes(k)], ["Nations of Vel'Zheran", k => NATION_THEMES.includes(k)]].map(([h, pick]) => `<h3 style="color:var(--accent);margin:12px 0 8px">${h}</h3>
+    <div class="presets">${Object.entries(PRESETS).filter(([k]) => pick(k)).map(([k, p]) => `<button class="preset ${t.preset === k ? "on" : ""}" data-p="${k}" style="background:${p.card};color:#eef;border-color:${t.preset === k ? p.accent : "transparent"}"><b style="color:${p.accent};font-family:${(FONTS[p.font] || FONTS.serif)[1]}">${p.name}</b><div class="sw"><i style="background:${p.accent}"></i><i style="background:${p.accent2}"></i><i style="background:${p.bg};border:1px solid #fff3"></i></div></button>`).join("")}</div>`).join("")}
     <h3 style="color:var(--accent);margin:18px 0 8px">Colors</h3>
     <div class="grid3"><div><label class="f">Main glow</label><input type="color" data-t="accent" value="${t.accent}"></div><div><label class="f">Second color</label><input type="color" data-t="accent2" value="${t.accent2}"></div><div><label class="f">Background</label><input type="color" data-t="bg" value="${t.bg}"></div></div>
     <p class="small mute">Backgrounds always stay dark. Light picks are deepened automatically.</p>
-    <div class="grid2"><div><label class="f">Font</label><select data-t="font">${Object.entries(FONTS).map(([k, f]) => `<option value="${k}" ${t.font === k ? "selected" : ""}>${f[0]}</option>`).join("")}</select></div>
+    <div class="grid2"><div><label class="f">Font</label><select data-t="font">${Object.entries(FONTS).map(([k, f]) => `<option value="${k}" ${t.font === k ? "selected" : ""}>${f[0]}</option>`).join("")}</select><div class="small mute" style="font-family:var(--font);margin-top:4px;font-size:1rem">By rail and rune</div></div>
     <div><label class="f">Panels</label><select data-t="style">${Object.entries(STYLES).map(([k, l]) => `<option value="${k}" ${t.style === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-    <div><label class="f">Texture</label><select data-t="texture">${[["none", "None"], ["glyphs", "Glyphwork"], ["rails", "Manarail lines"], ["circuit", "Arcane circuitry"], ["embers", "Arcflame embers"], ["veins", "Corruption veins"]].map(([k, l]) => `<option value="${k}" ${t.texture === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div><label class="f">Texture</label><select data-t="texture">${[["none", "None"], ["glyphs", "Glyphwork"], ["rails", "Manarail lines"], ["circuit", "Arcane circuitry"], ["embers", "Arcflame embers"], ["veins", "Corruption veins"], ["stars", "Moonlit stars"]].map(([k, l]) => `<option value="${k}" ${t.texture === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <div><label class="f">Spacing</label><select data-t="density"><option value="comfortable" ${t.density !== "compact" ? "selected" : ""}>Comfortable</option><option value="compact" ${t.density === "compact" ? "selected" : ""}>Compact</option></select></div></div>
     <label class="f">Corner roundness</label><input type="range" min="0" max="26" data-t="radius" value="${t.radius}">
     <label class="f">Glow strength</label><input type="range" min="0" max="100" data-t="glow" value="${t.glow}">
@@ -1077,28 +1156,7 @@ function themeStudio() {
   });
   return s;
 }
-function layoutSheet() {
-  const c = State.char;
-  const L = sheetLayout(); let order = L.order.slice(); const hidden = Object.assign({}, L.hidden);
-  const body = () => `<p class="small mute" style="margin-top:0">Move sections up or down and hide what you don't use. This is saved with ${c ? esc(c.name) : "this phone"}.</p>
-    ${order.map((k, i) => `<div class="layoutrow"><input type="checkbox" data-h="${k}" ${hidden[k] ? "" : "checked"}><span class="grow">${SECTIONS.find(s => s[0] === k)[1]}</span>
-    <button class="btn sm" data-u="${i}" ${i === 0 ? "disabled" : ""}>\u2191</button><button class="btn sm" data-d="${i}" ${i === order.length - 1 ? "disabled" : ""}>\u2193</button></div>`).join("")}`;
-  openSheet("Sheet layout", body(), {
-    footer: `<button class="btn" data-reset>Reset</button><button class="btn primary" data-done>Done</button>`,
-    onClose: () => { const l = { order, hidden }; if (c) c.layout = l; else State.settings.globalLayout = l; saveNow(); render(); },
-    mount: (el, close) => {
-      const sb = $(".sb", el);
-      el.addEventListener("click", e => {
-        const b = e.target.closest("button"); if (!b) return;
-        if (b.dataset.u) { const i = +b.dataset.u; [order[i - 1], order[i]] = [order[i], order[i - 1]]; sb.innerHTML = body(); }
-        if (b.dataset.d) { const i = +b.dataset.d; [order[i + 1], order[i]] = [order[i], order[i + 1]]; sb.innerHTML = body(); }
-        if (b.dataset.reset !== undefined) { order = SECTIONS.map(s => s[0]); for (const k of Object.keys(hidden)) delete hidden[k]; sb.innerHTML = body(); }
-      });
-      el.addEventListener("change", e => { const k = e.target.dataset.h; if (k) hidden[k] = !e.target.checked; });
-      $("[data-done]", el).onclick = close;
-    },
-  });
-}
+function layoutSheet() { closeAllSheets(); layoutEdit = true; currentTab = "sheet"; window.scrollTo(0, 0); renderTabs(); render(); }
 /* Portrait: shrunk on the phone to a small square JPEG, kept with the character. */
 function pickPortrait(after) {
   const c = State.char; if (!c) return;
@@ -1273,8 +1331,9 @@ function guide() {
     <h3>Hit points and rests</h3><ul><li>Damage uses temporary HP first. At 0 HP, death saves appear on your sheet.</li><li>Short rest: spend hit dice to heal; pact slots and short-rest trackers come back. Long rest: full HP, all slots, half your hit dice, trackers reset, one level of exhaustion removed.</li></ul>
     <h3>Spells</h3><ul><li>Add spells from the rules or make your own (glyphwork, item spells). Tap the pip to mark prepared.</li><li>Cast picks a slot, spends it and rolls the damage or spell attack. Tap slot pips to fix counts by hand.</li></ul>
     <h3>Gear</h3><ul><li>Add from the rules, from the Aethel Codex, or your own. Weapons from the rules become attacks automatically.</li><li>Equip armor and shields to set your AC. Set charges on wands and glowstone cells. Pin anything you use often to the quick bar.</li></ul>
-    <h3>The Aethel Codex</h3><ul><li>Your game master sends an invite link. Open it (iPhone) or paste it in More > World Anvil (Android).</li><li>Make a personal API token on World Anvil and paste it in the same place. It stays on your phone.</li><li>Tap Sync in the Codex. You only get what World Anvil lets your account see, so secrets stay secret until they're revealed.</li><li>Articles you open are saved for offline play. Add any of them to your inventory.</li></ul>
-    <h3>Make it yours</h3><ul><li>More > Theme studio: faction looks, your own colors, font, panels, texture, glow, sigil, motto and portrait. Each character can have its own look.</li><li>More > Sheet layout: reorder or hide sections.</li></ul>
+    <h3>The Aethel Codex</h3><ul><li>Your game master sends an invite link. Open it (iPhone) or paste it in More > World Anvil (Android).</li><li>Make a personal API token on World Anvil and paste it in the same place. It stays on your phone.</li><li>Tap Sync in the Codex. You only get what World Anvil lets your account see, so secrets stay secret until they're revealed.</li><li>Sync reads every article you can see and keeps it on your phone, so the Codex works with no signal.</li><li>Browse by group (Places, People, Factions, Items...). Inside a group, tap filters to narrow it: Places filter by nation, region and terrain, and filters combine.</li><li>Underlined names inside an article open that article. Items can go straight into your inventory.</li></ul>
+    <h3>Make it yours</h3><ul><li>More > Theme studio: faction looks, your own colors, font, panels, texture, glow, sigil, motto and portrait. Each character can have its own look.</li><li>Arrange sheet (More, or the bottom of the Sheet): drag sections by the \u2630 handle, make them Full or Half width or Folded to a title, and hide what you don't use.</li></ul>
+    <h3>From a paper sheet</h3><ul><li>New character > Fill in from a photo, or a character's menu > Update from a photo. Lay the sheet flat in good light.</li><li>The app reads the printed labels and the handwriting next to them on your phone. Handwriting is often misread, so you check every value next to the photo before saving.</li></ul>
     <h3>Backups</h3><ul><li>Everything lives only on this phone. More > Backup saves one file with every character${IS_ANDROID ? " to Documents/Manaslate" : " (Share or Download)"}. Restore works on iPhone and Android.</li>${IS_ANDROID ? "" : "<li>Deleting the Home Screen icon erases the app's data on iPhone, so back up first.</li>"}</ul>
     ${IS_ANDROID ? "" : `<h3>Install on iPhone</h3><ul><li>Open this page in Safari, tap Share, then Add to Home Screen. Open Manaslate from the icon from then on.</li></ul>`}</div>`);
 }
@@ -1282,7 +1341,7 @@ function guide() {
 /* ---------------- Clicks and inputs ---------------- */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
-  if (b.closest(".sheet") && !["tipOk", "tipsOff"].includes(b.dataset.act)) return; // sheets handle their own buttons
+  if (b.closest(".sheet") && !["tipOk", "tipsOff", "waView"].includes(b.dataset.act)) return; // sheets handle their own buttons
   const c = State.char; const id = b.dataset.id; const k = b.dataset.k;
   switch (b.dataset.act) {
     case "tipOk": State.settings.tipsSeen[k] = true; saveSettings(); if (!b.closest(".sheet")) render(); else b.closest(".tip").remove(); break;
@@ -1336,7 +1395,7 @@ document.addEventListener("click", async e => {
     case "qty": { const i = c.items.find(x => x.id === id); i.qty = Math.max(0, i.qty + int(b.dataset.d)); saveNow(); render(); break; }
     case "codexMode": codexMode = k; codexQuery = ""; render(); break;
     case "rulesKind": rulesKind = k; codexQuery = ""; render(); break;
-    case "codexFilter": codexFilter = k; render(); break;
+    case "codexGroup": codexPick(k); window.scrollTo(0, 0); render(); break;
     case "codexSync": codexSync(b); break;
     case "waView": viewArticle(id); break;
     case "rulesView": viewRules(k, b.dataset.n); break;
@@ -1345,6 +1404,11 @@ document.addEventListener("click", async e => {
     case "charMenu": charMenu(id); break;
     case "themeStudio": themeStudio(); break;
     case "layout": layoutSheet(); break;
+    case "layoutDone": layoutEdit = false; render(); toast("Layout saved."); break;
+    case "layoutReset": { const L = sheetLayout(); L.order = SECTIONS.map(x => x[0]); L.hidden = {}; L.size = Object.assign({}, DEFAULT_SIZE); saveLayout(L); render(); break; }
+    case "tileSize": { const L = sheetLayout(); L.size[k] = b.dataset.z; saveLayout(L); render(); break; }
+    case "tileHide": { const L = sheetLayout(); L.hidden[k] = !L.hidden[k]; saveLayout(L); render(); break; }
+    case "unfold": unfolded.add(k); render(); break;
     case "backup": backup(); break;
     case "backupLater": State.settings.backupNudgeAt = Date.now(); saveSettings(); render(); break;
     case "restore": restoreBackup(); break;
@@ -1377,9 +1441,9 @@ async function codexSync(b) {
   b.disabled = false; b.innerHTML = label; render();
 }
 function newCharFlow() {
-  openSheet("New character", `<label class="f">Name</label><input id="nn"><div class="grid2"><div><label class="f">Class</label><select id="nc">${classOptions("Fighter")}</select></div><div><label class="f">Level</label><input id="nl" inputmode="numeric" value="1"></div></div>`, {
+  openSheet("New character", `<button class="btn block" data-scan style="margin-bottom:12px">Fill in from a photo of a paper sheet</button><label class="f">Name</label><input id="nn"><div class="grid2"><div><label class="f">Class</label><select id="nc">${classOptions("Fighter")}</select></div><div><label class="f">Level</label><input id="nl" inputmode="numeric" value="1"></div></div>`, {
     footer: `<button class="btn primary" data-ok>Create</button>`,
-    mount: (el, close) => { $("[data-ok]", el).onclick = () => {
+    mount: (el, close) => { $("[data-scan]", el).onclick = () => { close(); setTimeout(scanSheetFlow, 240); }; $("[data-ok]", el).onclick = () => {
       const c = newCharacter($("#nn", el).value.trim() || "New adventurer"); c.classes = [classEntry($("#nc", el).value, clamp(int($("#nl", el).value, 1), 1, 20))];
       applyClassSaves(c); c.hp.max = c.hp.cur = startingHp(c);
       State.chars.push(c); State.activeId = c.id; saveNow(); close(); applyTheme(); go("sheet");
@@ -1388,10 +1452,11 @@ function newCharFlow() {
 }
 function charMenu(id) {
   const c = State.chars.find(x => x.id === id); if (!c) return;
-  openSheet(c.name, `<div class="list"><button class="li" data-a="play"><span class="t"><b>Play this character</b></span></button><button class="li" data-a="dup"><span class="t"><b>Duplicate</b><span class="mute">For a new level-up path or a twin</span></span></button><button class="li" data-a="del"><span class="t"><b style="color:var(--danger)">Delete</b></span></button></div>`, {
+  openSheet(c.name, `<div class="list"><button class="li" data-a="play"><span class="t"><b>Play this character</b></span></button><button class="li" data-a="scan"><span class="t"><b>Update from a photo</b><span class="mute">Read a paper sheet into this character</span></span></button><button class="li" data-a="dup"><span class="t"><b>Duplicate</b><span class="mute">For a new level-up path or a twin</span></span></button><button class="li" data-a="del"><span class="t"><b style="color:var(--danger)">Delete</b></span></button></div>`, {
     mount: (el, close) => el.addEventListener("click", async e => {
       const b = e.target.closest("[data-a]"); if (!b) return;
       if (b.dataset.a === "play") { State.activeId = id; saveNow(); close(); applyTheme(); go("sheet"); }
+      if (b.dataset.a === "scan") { State.activeId = id; saveNow(); close(); applyTheme(); setTimeout(scanSheetFlow, 240); }
       if (b.dataset.a === "dup") { const d = deepCopy(c); d.id = uid(); d.name = c.name + " (copy)"; d.created = Date.now(); State.chars.push(d); saveNow(); close(); render(); }
       if (b.dataset.a === "del" && await confirmBox("Delete " + c.name + "?", "This can't be undone unless you have a backup.", "Delete", true)) {
         State.chars = State.chars.filter(x => x.id !== id); if (State.activeId === id) State.activeId = State.chars[0] ? State.chars[0].id : ""; saveNow(); close(); applyTheme(); render();

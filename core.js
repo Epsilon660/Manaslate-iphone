@@ -2,7 +2,7 @@
    No user interface here; app.js draws the screens. */
 "use strict";
 
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.1";
 /* The key relay that holds the World Anvil application key. Not a secret: it only works together with each
    player's own World Anvil token. Filled in from version.json ("relay_url") by build.py. */
 const DEFAULT_RELAY = "https://manaslate-relay.warhammer40roleplay.workers.dev";
@@ -439,6 +439,7 @@ const WA = {
     return out;
   },
   article(id) { return this.call("GET", "article", { id, granularity: "1" }); },
+  image(id) { return this.call("GET", "image", { id, granularity: "1" }); },
 };
 
 /* Codex cache: the article list and every opened article stay on the phone for offline use. */
@@ -452,11 +453,27 @@ const Codex = {
     const info = await WA.relayInfo();
     const worldId = (info && info.world) || State.settings.waWorld;
     if (!worldId) throw new Error("The relay has no campaign world set yet. Your game master finishes that step.");
-    const raw = await WA.listArticles(worldId, onProgress);
-    this.list = raw.filter(a => a && a.id && a.title).map(a => ({
+    const raw = await WA.listArticles(worldId, n => onProgress && onProgress("Listing " + n));
+    const old = new Map(this.list.map(a => [a.id, a]));
+    const list = raw.filter(a => a && a.id && a.title).map(a => Object.assign({
       id: a.id, title: a.title, cls: a.entityClass || "", url: a.url || "", tags: a.tags || "",
-      cat: (a.category && a.category.title) || "", wip: !!a.isWip,
+      cat: (a.category && a.category.title) || "", wip: !!a.isWip, upd: stamp(a.updateDate),
     }));
+    /* Every article is read once so the Codex can group and filter it (and opens offline).
+       Articles that haven't changed since the last sync are kept as they are. */
+    let done = 0; const todo = list.slice();
+    const one = async e => {
+      const prev = old.get(e.id); let art = null;
+      if (prev && prev.upd && prev.upd === e.upd && prev.f) { e.f = prev.f; e.img = prev.img || ""; }
+      else {
+        try { art = await this.fetch(e.id); } catch (err) { if (err.hidden) { e.hidden = true; } else throw err; }
+        if (art) { e.f = facetsOf(art); e.img = coverId(art); }
+      }
+      done++; if (onProgress) onProgress(`Reading ${done}/${list.length}`);
+    };
+    const workers = Array.from({ length: 3 }, async () => { while (todo.length) await one(todo.shift()); });
+    await Promise.all(workers);
+    this.list = list.filter(e => !e.hidden);
     this.syncedAt = Date.now(); this.worldId = worldId; this.worldTitle = (info && info.worldTitle) || this.worldTitle;
     await DB.set("wa.list", { list: this.list, syncedAt: this.syncedAt, worldId, worldTitle: this.worldTitle });
     return this.list;
@@ -476,6 +493,44 @@ const Codex = {
   },
 };
 
+function stamp(v) { if (!v) return ""; if (typeof v === "string" || typeof v === "number") return String(v); return String(v.date || v.timestamp || JSON.stringify(v)); }
+function coverId(a) { const c = a && (a.cover || a.portrait); return c && typeof c === "object" && c.id != null ? String(c.id) : ""; }
+/* What an article links to (as [field, id, title, template]) and its short text fields, for grouping and filters. */
+function facetsOf(a) {
+  const rel = [], val = [];
+  for (const [k, v] of Object.entries(a)) {
+    if (WA_SKIP.has(k) || WA_HIDE.has(k) || k.startsWith("_") || v == null || /secret|gm/i.test(k)) continue;
+    const add = x => { if (x && typeof x === "object" && x.id && x.title) rel.push([k, String(x.id), String(x.title), x.entityClass || ""]); };
+    if (Array.isArray(v)) v.forEach(add);
+    else if (typeof v === "object") add(v);
+    else if (typeof v === "string") { const t = bbToText(v).trim(); if (t && t.length <= 40 && !/\n/.test(t)) val.push([k, t]); }
+  }
+  return { rel: rel.slice(0, 40), val: val.slice(0, 30) };
+}
+/* World Anvil pictures: the article has the picture's number; the relay turns it into an address once, then it's kept. */
+const Images = {
+  mem: {},
+  async url(id) {
+    id = String(id); if (this.mem[id] !== undefined) return this.mem[id];
+    let u = await DB.get("wa.img." + id).catch(() => null);
+    if (!u && WA.ready()) {
+      try { const d = await WA.image(id); u = [d.url, d.path, d.src, d.urlLarge, d.urlMedium].find(x => typeof x === "string" && /^https:\/\//.test(x)) || ""; }
+      catch (e) { u = ""; }
+      if (u) await DB.set("wa.img." + id, u).catch(() => {});
+    }
+    this.mem[id] = u || ""; return this.mem[id];
+  },
+  /* Fills every picture placeholder inside an element. Pictures that can't be found are removed quietly. */
+  fill(root) {
+    root.querySelectorAll("[data-img]").forEach(async el => {
+      const u = await this.url(el.dataset.img);
+      if (!u) { el.remove(); return; }
+      const img = document.createElement("img"); img.src = u; img.alt = ""; img.loading = "lazy"; img.className = "waimg";
+      img.onerror = () => img.remove(); el.replaceWith(img);
+    });
+  },
+};
+
 /* ---------------- World Anvil text (BBCode) to safe HTML ---------------- */
 /* Escapes everything first, then turns known tags into plain HTML. Game master blocks, secrets and
    subscriber-group blocks are removed outright, so nothing hidden can show even if it slipped through. */
@@ -489,12 +544,16 @@ function bbToHtml(src) {
   }
   s = s.replace(/\[(?:secret|sg|subscribergroup)[:=][^\]]*\]/gi, "");
   s = s.replace(/\[redacted\]/gi, "\u2588\u2588\u2588\u2588");
-  // Mentions: [@id|text] or [@id] keep the text only.
-  s = s.replace(/\[@[^\]|]*\|([^\]]*)\]/g, "$1").replace(/\[@[^\]]*\]/g, "");
-  s = s.replace(/\[(?:img|imgr|imgl)[:=][^\]]*\]/gi, "");
+  // Mentions: @[Name](Template:id) open that article in the app; other kinds (maps, timelines) keep their name.
+  s = s.replace(/@\[([^\]]*)\]\(([A-Za-z]+):([0-9a-fA-F-]{8,})\)/g, (m, name, kind, id) =>
+    /^(map|timeline|chronicle|manuscript|canvas|image|user|world|category|block|secret)$/i.test(kind)
+      ? `<span class="walink plain">${name}</span>` : `<a class="walink" data-act="waView" data-id="${id}">${name}</a>`);
+  s = s.replace(/\[@([^\]|]*)\|([^\]]*)\]/g, (m, id, name) => /^[0-9a-fA-F-]{8,}$/.test(id) ? `<a class="walink" data-act="waView" data-id="${id}">${name}</a>` : name).replace(/\[@[^\]]*\]/g, "");
+  // Pictures: [img:123], [img:123|left|200]: a placeholder that Images.fill() swaps for the picture.
+  s = s.replace(/\[img[lr]?[:=](\d+)[^\]]*\]/gi, (m, id) => `<span class="waimgph" data-img="${id}"></span>`).replace(/\[img[lr]?[:=][^\]]*\]/gi, "");
   s = s.replace(/\[url[:=](https?:\/\/[^\]\s"]+)\]([\s\S]*?)\[\/url\]/gi, '<a href="$1" target="_blank" rel="noopener">$2</a>');
   const simple = { b: "strong", i: "em", u: "u", s: "s", h1: "h3", h2: "h3", h3: "h4", h4: "h5", h5: "h5", quote: "blockquote", p: "p", ul: "ul", ol: "ol", li: "li", table: "table", tr: "tr", td: "td", th: "th", center: "div", aloud: "blockquote", spoiler: "span", small: "small", sup: "sup", sub: "sub" };
-  s = s.replace(/\[(\/?)([a-z0-9]+)(?:[:=][^\]]*)?\]/gi, (m, close, tag) => {
+  s = s.replace(/\[(\/?)([a-z0-9]+)(?:[:=|][^\]]*)?\]/gi, (m, close, tag) => {
     tag = tag.toLowerCase();
     if (tag === "br") return "<br>";
     if (tag === "hr") return "<hr>";
@@ -504,7 +563,10 @@ function bbToHtml(src) {
     return ""; // unknown tags: keep their text, drop the tag
   });
   s = s.replace(/\n{2,}/g, "<br><br>").replace(/\n/g, "<br>");
-  return s;
+  // Tidy the gaps World Anvil leaves around headings and blocks.
+  s = s.replace(/(?:\s*<br>\s*){3,}/g, "<br><br>");
+  s = s.replace(/(?:<br>\s*)+(<\/?(?:h3|h4|h5|hr|div|blockquote|ul|ol|table|p)\b)/g, "$1").replace(/(<\/(?:h3|h4|h5|div|blockquote|ul|ol|table|p)>|<hr>)(?:\s*<br>)+/g, "$1");
+  return s.replace(/^(?:\s*<br>)+|(?:<br>\s*)+$/g, "");
 }
 function bbToText(src) {
   const div = document.createElement("div"); div.innerHTML = bbToHtml(src);
@@ -521,12 +583,33 @@ const WA_SKIP = new Set(["id", "title", "slug", "state", "isWip", "isDraft", "en
   "sidebarcontentbottom", "footnotes", "fullfooter", "authornotes", "scrapbook", "credits", "secrets", "gmNotes", "gmnotes", "presentationType",
   "starred", "assets", "styles", "css", "customArticleTemplate", "orientation", "articleNext", "articlePrevious", "timeline", "prompt",
   "block", "manuscripts", "fans", "subheading", "excerpt", "content", "contentParsed", "isNsfw", "passcode", "betaReaderId"]);
-function prettyKey(k) { return k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").replace(/^./, c => c.toUpperCase()); }
+/* Fields that are World Anvil housekeeping, not lore. */
+const WA_HIDE = new Set(["templateType", "editor", "wordcount", "author", "license", "isFeatured", "copyright", "subscriberGroups", "visibility", "privacy", "entityType"]);
+const WA_WORDS = ["holy", "symbols", "symbol", "sacred", "animals", "animal", "colors", "colours", "locations", "location", "books", "book", "texts", "text", "places", "place",
+  "limitations", "relations", "relationships", "deity", "divine", "goals", "goal", "founding", "date", "dates", "naming", "traditions", "tradition", "major", "minor", "common",
+  "notable", "members", "member", "ruling", "ruler", "rulers", "leader", "leaders", "power", "powers", "structure", "military", "political", "religious", "beliefs", "belief",
+  "public", "agenda", "assets", "assets", "trade", "trades", "law", "laws", "known", "current", "past", "former", "related", "parent", "child", "children", "type", "types",
+  "manufacturing", "materials", "material", "item", "items", "creation", "creator", "origin", "origins", "history", "significance", "mechanics", "usage", "use", "uses",
+  "physical", "description", "appearance", "body", "features", "feature", "special", "abilities", "ability", "skills", "mental", "personality", "social", "life", "death",
+  "place", "birth", "family", "ties", "titles", "title", "honors", "honours", "achievements", "failures", "hobbies", "quotes", "catchphrases", "speech", "wealth", "status",
+  "population", "demographics", "government", "defences", "defenses", "infrastructure", "industry", "districts", "guilds", "factions", "points", "interest", "tourism",
+  "architecture", "geography", "climate", "fauna", "flora", "natural", "resources", "ecosystem", "localization", "region", "regions", "alternative", "names", "name",
+  "demonym", "inhabitants", "owner", "owners", "tenets", "domains", "domain", "worship", "worshipers", "clergy", "rites", "holidays", "holiday", "ranks", "rank"];
+function splitWords(k) {
+  if (/[A-Z_ ]/.test(k) || k.length < 7) return k;
+  const best = [];   // best[i]: fewest words for k.slice(0, i)
+  best[0] = [];
+  for (let i = 1; i <= k.length; i++) for (const w of WA_WORDS) {
+    if (i >= w.length && best[i - w.length] && k.slice(i - w.length, i) === w && (!best[i] || best[i].length > best[i - w.length].length + 1)) best[i] = best[i - w.length].concat(w);
+  }
+  return best[k.length] ? best[k.length].join(" ") : k;
+}
+function prettyKey(k) { return splitWords(k).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").replace(/\s+/g, " ").trim().toLowerCase().replace(/^./, c => c.toUpperCase()); }
 function articleParts(a) {
   const facts = []; const sections = [];
   if (a.subheading) facts.push(["", bbToText(a.subheading)]);
   for (const [k, v] of Object.entries(a)) {
-    if (WA_SKIP.has(k) || k.startsWith("_") || v == null || v === "" || /secret|gm/i.test(k)) continue;
+    if (WA_SKIP.has(k) || WA_HIDE.has(k) || k.startsWith("_") || v == null || v === "" || /secret|gm/i.test(k)) continue;
     if (typeof v === "string") {
       const t = v.trim(); if (!t) continue;
       if (t.length <= 120 && !/\n/.test(t)) facts.push([prettyKey(k), bbToText(t)]);
@@ -537,7 +620,7 @@ function articleParts(a) {
   }
   const body = a.content ? bbToHtml(a.content) : "";
   const cover = a.cover && typeof a.cover.url === "string" && /^https:\/\//.test(a.cover.url) ? a.cover.url : "";
-  return { facts: facts.filter(f => f[1]), sections, body, cover, excerpt: a.excerpt ? bbToText(a.excerpt) : "" };
+  return { facts: facts.filter(f => f[1]), sections, body, cover, coverId: cover ? "" : coverId(a), excerpt: a.excerpt ? bbToText(a.excerpt) : "" };
 }
 
 /* ---------------- Search helpers ---------------- */
