@@ -3,6 +3,17 @@
 
 /* ---------------- What's new (newest first; add an entry every release) ---------------- */
 const CHANGES = [
+  { v: "1.2", notes: [
+    "Codex: groups show tiles instead of plain lists, nations get their own pages with everything tied to them, and History has a timeline plus important documents.",
+    "Nations show in their own map colors everywhere (Theme studio can turn that off). Ashkir Dominion is now dark red.",
+    "Aethel item lists (like Items of Vel'Zheran) are split into separate items with their own AC, damage, cost and weight, grouped by type, and each can be added on its own.",
+    "Every long list is grouped: spells by level (your class first), equipment by category, magic items by type.",
+    "Attacks, spells and items are color coded by damage type and kind.",
+    "Swipe an item left to delete it, with Undo for a few seconds. Lowering a count below 1 does the same.",
+    "Spell slots: any tap spends one. When a level is empty, tap Refill.",
+    "Effects: a short animation and sound when you attack, cast or heal. Turn either off in More.",
+    "Game master tools: export the Codex list to check where every article landed.",
+  ] },
   { v: "1.1", notes: [
     "Codex: browse by group (Places, People, Factions, Items, Magic and lore, History) instead of one long list.",
     "Places filter by nation, region and terrain, and filters combine. Sync reads every article once so this works offline too.",
@@ -34,7 +45,7 @@ const PRESETS = {
   blight: { name: "Blightvein", bg: "#0c0e0a", card: "#161a12", accent: "#9be14a", accent2: "#d0408f", texture: "veins", font: "mono", style: "solid", sigil: "leaf" },
   /* Nations of Vel'Zheran, colored like their borders on the campaign map. */
   draven: { name: "Draven Empire", bg: "#0c0811", card: "#181021", accent: "#8a4fd8", accent2: "#c9a24a", texture: "glyphs", font: "cinzel", style: "etched", sigil: "tower" },
-  ashkir: { name: "Ashkir Dominion", bg: "#120b09", card: "#21140f", accent: "#e8562e", accent2: "#d8c7a8", texture: "embers", font: "pirata", style: "plate", sigil: "claw" },
+  ashkir: { name: "Ashkir Dominion", bg: "#120607", card: "#210c0e", accent: "#b3242c", accent2: "#d8c7a8", minL: .42, texture: "embers", font: "pirata", style: "plate", sigil: "claw" },
   drenn: { name: "Free Cities of Drenn", bg: "#110f08", card: "#1f1b10", accent: "#e6c34a", accent2: "#7cc36a", texture: "circuit", font: "marcellus", style: "glass", sigil: "coin" },
   dovaryn: { name: "Principality of Dovaryn", bg: "#09100b", card: "#122017", accent: "#4fb36a", accent2: "#e5d08a", texture: "none", font: "uncial", style: "etched", sigil: "oath" },
   trenval: { name: "Republic of Trenval", bg: "#08101a", card: "#10202e", accent: "#4cb8ea", accent2: "#dfe9f2", texture: "none", font: "cormorant", style: "glass", sigil: "wave" },
@@ -92,12 +103,14 @@ function currentTheme() {
   const c = State.char;
   const t = (c && c.theme) || State.settings.globalTheme || { preset: "glowstone" };
   const base = PRESETS[t.preset] || PRESETS.glowstone;
+  // Themes picked before 1.2 kept the old orange Ashkir colors; move them to the dark red.
+  if (t.preset === "ashkir" && /^#e8562e$/i.test(t.accent || "")) Object.assign(t, { accent: base.accent, bg: base.bg, card: base.card, minL: base.minL });
   return Object.assign({ radius: 14, glow: 35, density: "comfortable", sigil: "eye", motto: "" }, base, t);
 }
 function applyTheme() {
   const t = currentTheme(); const r = document.documentElement.style;
   const bg = darken(t.bg, .1) || "#0b1220"; const card = darken(t.card, .16) || lift(bg, .05);
-  const accent = brighten(t.accent, .5) || "#4fd6ff"; const accent2 = brighten(t.accent2, .5) || "#8a7dff";
+  const accent = brighten(t.accent, t.minL || .5) || "#4fd6ff"; const accent2 = brighten(t.accent2, .5) || "#8a7dff";
   r.setProperty("--bg", bg); r.setProperty("--card", card); r.setProperty("--card2", lift(card, .035));
   r.setProperty("--line", lift(card, .09)); r.setProperty("--accent", accent); r.setProperty("--accent2", accent2);
   const al = hexToHsl(accent)[2]; r.setProperty("--on-accent", al > .6 ? "#0a0c10" : "#ffffff");
@@ -138,9 +151,9 @@ const sigilSvg = k => `<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-li
 /* ---------------- Tips (first visit per screen) ---------------- */
 const TIPS = {
   sheet: ["Your character sheet", ["Tap any ability, save or skill to roll it.", "Use the HP buttons for damage and healing; temporary HP is used up first.", "The pencil at the top edits your character. More > Theme studio makes the sheet your own."]],
-  actions: ["Actions and spells", ["Tap the to-hit number to roll the attack and its damage together. A natural 20 doubles the damage dice.", "Tap a spell slot pip to spend or get it back.", "Short and long rests reset slots, trackers and hit dice for you."]],
-  gear: ["Your gear", ["Add items from the rules, from the Aethel Codex, or make your own.", "Equipped armor and shields set your AC automatically.", "Hold nothing: tap an item for details, charges, and turning it into an attack."]],
-  codex: ["The Aethel Codex", ["Everything here comes from the campaign's World Anvil, using your own World Anvil token, so you only see what you've been shown.", "Pick a group like Places or People, then tap filters to narrow it down. Filters combine: a nation plus Mountains shows that nation's ranges.", "Underlined names in an article open that article. Switch to Rules for spells, items and conditions."]],
+  actions: ["Actions and spells", ["Tap the to-hit number to roll the attack and its damage together. A natural 20 doubles the damage dice.", "Tap a row of spell slots to spend one. When a level is empty, tap Refill.", "Short and long rests reset slots, trackers and hit dice for you."]],
+  gear: ["Your gear", ["Add items from the rules, from the Aethel Codex, or make your own.", "Equipped armor and shields set your AC automatically.", "Tap an item for details, charges, and turning it into an attack.", "Swipe an item left to delete it. Undo shows for a few seconds."]],
+  codex: ["The Aethel Codex", ["Everything here comes from the campaign's World Anvil, using your own World Anvil token, so you only see what you've been shown.", "Tap a nation for everything tied to it, or pick a group like Places or People, then tap filters to narrow it down. Filters combine: a nation plus Mountains shows that nation's ranges.", "Underlined names in an article open that article. Switch to Rules for spells, items and conditions."]],
   more: ["More", ["Switch or add characters, change the theme, connect World Anvil and back up your data here."]],
   theme: ["Theme studio", ["Pick a faction look or set every color yourself.", "Apply it to this character only, or make it the default for all.", "Nations of Vel'Zheran use the colors of their borders on the campaign map.", "Arrange sheet (More, or the bottom of the Sheet) lets you drag, size and hide sections."]],
   dice: ["Dice", ["Tap dice to build a roll, or type one like 2d6+3 or 4d6kh3.", "Advantage and disadvantage stay on until you change them."]],
@@ -150,8 +163,14 @@ const TIPS = {
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 function toast(msg, ms = 2400) {
-  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  const t = $("#toast"); t.textContent = msg; t.classList.remove("undo"); t.classList.add("show");
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms);
+}
+/* A toast with an Undo button, up for a few seconds. */
+function undoToast(msg, undo, ms = 4500) {
+  const t = $("#toast"); t.innerHTML = `<span>${esc(msg)}</span><button class="btn sm" id="undoBtn">Undo</button>`; t.classList.add("show", "undo");
+  $("#undoBtn", t).onclick = () => { t.classList.remove("show", "undo"); clearTimeout(toast._t); undo(); toast("Undone."); };
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show", "undo"), ms);
 }
 function buzz(ms = 12) { if (State.settings.haptics && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* ignore */ } }
 const ICON = {
@@ -242,9 +261,10 @@ function doRoll(label, expr, opts = {}) {
   if (!r) { toast("That roll doesn't look right: " + expr); return null; }
   logRoll(label, r); buzz();
   showRoll(label, [{ k: opts.kind || "", r, d20: opts.d20 }]);
+  if (opts.fx) FX.play(opts.fx); else if (opts.d20 && r.nat20) FX.play("crit");
   return r;
 }
-function doAttack(label, hitExpr, dmgExpr, dmgType) {
+function doAttack(label, hitExpr, dmgExpr, dmgType, fxKind) {
   [hitExpr, label] = withExhaustion(hitExpr, label);
   const hit = rollExpr(hitExpr, { mode: rollMode() });
   const parts = [{ k: "To hit", r: hit, d20: true }];
@@ -255,6 +275,9 @@ function doAttack(label, hitExpr, dmgExpr, dmgType) {
   }
   buzz(hit.nat20 ? 40 : 12);
   showRoll(label, parts);
+  const kind = fxKind || dmgType || "magic";
+  FX.play(hit.nat20 ? "crit" : kind, { big: hit.nat20 });
+  if (hit.nat20) setTimeout(() => FX.play(kind, { big: true }), 350);
 }
 function showRoll(label, parts) {
   const el = $("#roll");
@@ -376,6 +399,7 @@ function render() {
   $$(".scrollx", main).forEach((x, i) => { if (sx[i]) x.scrollLeft = sx[i]; });
   if (currentTab === "codex") mountCodex();
   if (currentTab === "sheet" && layoutEdit) mountLayoutEdit();
+  if (currentTab === "gear") mountGearSwipe();
 }
 function renderHero() {
   const c = State.char; const t = currentTheme();
@@ -540,7 +564,7 @@ function renderActions() {
   const ps = pactSlots(c); const max = slotMax(c);
   const hasSpells = max.some(Boolean) || ps || c.spells.list.length;
   let out = `<div class="card"><h2>Attacks <small class="grow"></small><button class="btn sm" data-act="atkAdd">+ Add</button></h2>
-    ${c.attacks.length ? `<div class="list">${c.attacks.map(a => `<div class="li">
+    ${c.attacks.length ? `<div class="list">${c.attacks.map(a => `<div class="li dc" style="--dc:${dmgColor(a.dmgType) || "var(--line)"}">
       <button class="t" style="background:none;border:0;text-align:left;padding:0" data-act="atkEdit" data-id="${a.id}"><b>${esc(a.name)}</b><span class="mute">${esc([a.range, a.dmgType, a.notes].filter(Boolean).join(" \u00b7 "))}</span></button>
       <button class="rollbtn" data-act="atk" data-id="${a.id}"><small>Hit</small>${sgn(attackHit(c, a))}</button>
       <button class="rollbtn" data-act="atkDmg" data-id="${a.id}"><small>Damage</small>${esc(attackDamageExpr(c, a) || "\u2013")}</button></div>`).join("")}</div>`
@@ -549,19 +573,26 @@ function renderActions() {
     <div class="grid3"><div class="stat"><div class="k">Ability</div><div class="v" style="font-size:1.2rem;padding:4px 0">${castingAbility(c).toUpperCase()}</div></div>
     <div class="stat"><div class="k">Save DC</div><div class="v">${spellDC(c)}</div></div>
     <button class="stat" data-act="spellAtk"><div class="k">Spell attack</div><div class="v">${sgn(spellAttack(c))}</div></button></div>
-    ${max.some(Boolean) ? `<label class="f">Spell slots (tap to spend)</label><div class="slots">${max.map((m, i) => m ? `<div class="slot"><span class="k">L${i + 1}</span>${Array.from({ length: m }, (_, j) => `<button class="pip ${j < m - int(c.spells.used[i + 1], 0) ? "on" : ""}" data-act="slot" data-l="${i + 1}" data-j="${j}"></button>`).join("")}</div>` : "").join("")}</div>` : ""}
-    ${ps ? `<label class="f">Pact slots, level ${ps.level} (back on a short rest)</label><div class="slots"><div class="slot">${Array.from({ length: ps.max }, (_, j) => `<button class="pip ${j < ps.max - ps.used ? "on" : ""}" data-act="pact" data-j="${j}"></button>`).join("")}</div></div>` : ""}
+    ${max.some(Boolean) ? `<label class="f">Spell slots (tap a row to spend one)</label><div class="slots">${max.map((m, i) => m ? slotRow(`L${i + 1}`, m, m - int(c.spells.used[i + 1], 0), `data-l="${i + 1}"`, "slot") : "").join("")}</div>` : ""}
+    ${ps ? `<label class="f">Pact slots, level ${ps.level} (back on a short rest)</label><div class="slots">${slotRow("Pact", ps.max, ps.max - ps.used, "", "pact")}</div>` : ""}
     ${!hasSpells ? `<p class="small mute">No spellcasting class. Add spells anyway for magic items, feats or glyphwork.</p>` : ""}
     ${spellListHtml(c)}</div>`;
   out += `<div class="card"><h2>Rest</h2><div class="grid2"><button class="btn" data-act="shortRest">Short rest</button><button class="btn" data-act="longRest">Long rest</button></div></div>`;
   return out;
 }
+/* A level's slots: one tap spends one; an empty level shows Refill instead. */
+function slotRow(label, max, left, data, act) {
+  return `<div class="slot"><span class="k">${label}</span>${left > 0 ? `<button class="slotrow" data-act="${act}" ${data} aria-label="Spend a ${label} slot">${Array.from({ length: max }, (_, j) => `<i class="pip ${j < left ? "on" : ""}"></i>`).join("")}</button>`
+    : `<button class="btn sm refill" data-act="${act}Refill" ${data}>${Array.from({ length: max }, () => `<i class="pip"></i>`).join("")}<span>Tap to refill</span></button>`}</div>`;
+}
+const SCHOOL_COLORS = { abjuration: "#7fb8ff", conjuration: "#ffb347", divination: "#c9d6ff", enchantment: "#ff8fd0", evocation: "#ff6b4a", illusion: "#b58cff", necromancy: "#8fbf6b", transmutation: "#e6c34a" };
+const spellColor = s => dmgColor(s.dmgType) || (s.hl ? DMG_COLORS.healing : "") || SCHOOL_COLORS[String(s.school || s.sc || "").toLowerCase()] || "";
 function spellListHtml(c) {
   if (!c.spells.list.length) return "";
   const byLevel = {};
   for (const s of c.spells.list) (byLevel[s.level] = byLevel[s.level] || []).push(s);
   return Object.keys(byLevel).sort((a, b) => a - b).map(l => `<label class="f">${+l === 0 ? "Cantrips" : "Level " + l}</label><div class="list">${byLevel[l].sort((a, b) => a.name.localeCompare(b.name)).map(s => `
-    <div class="li"><button class="pip ${s.prepared || +l === 0 ? "on" : ""}" style="width:16px;height:16px" data-act="prep" data-id="${s.id}" aria-label="Prepared"></button>
+    <div class="li dc" style="--dc:${spellColor(s) || "var(--line)"}"><button class="pip ${s.prepared || +l === 0 ? "on" : ""}" style="width:16px;height:16px" data-act="prep" data-id="${s.id}" aria-label="Prepared"></button>
     <button class="t" style="background:none;border:0;text-align:left;padding:0" data-act="spellView" data-id="${s.id}"><b>${esc(s.name)}</b><span class="mute">${esc([s.time, s.range, s.conc ? "concentration" : "", s.ritual ? "ritual" : ""].filter(Boolean).join(" \u00b7 "))}</span></button>
     <button class="rollbtn" data-act="cast" data-id="${s.id}"><small>Cast</small>${esc(spellDamageFor(c, s, s.level) || spellHealFor(c, s, s.level) || "\u2728")}</button></div>`).join("")}</div>`).join("");
 }
@@ -586,23 +617,64 @@ function spellHealFor(c, s, slot) {
 }
 
 /* ---------------- Gear tab ---------------- */
+/* Item kinds for color coding and grouping. */
+const ITEM_KINDS = [["weapon", "Weapons", "#ff6b5a"], ["armor", "Armor and shields", "#8fb3d9"], ["magic", "Magic items", "#b58cff"], ["consumable", "Potions and consumables", "#5fd38d"],
+  ["tool", "Tools and instruments", "#d4a64a"], ["ammo", "Ammunition", "#e0c08a"], ["aethel", "From Aethel", ""], ["gear", "Gear", "#a7b0bb"]];
+function itemKind(i) {
+  if (i.kind === "weapon") return "weapon"; if (i.kind === "armor" || i.kind === "shield") return "armor"; if (i.kind === "magic") return /potion|elixir|oil|philter/i.test(i.name) ? "consumable" : "magic";
+  const x = i.src === "srd" ? SRD.items.find(y => y.n === i.name) : null; const cat = (x && x.gc) || i.cat || "";
+  if (/potion|antitoxin|acid|alchemist|oil|ration|healer|poison|elixir|holy water|food|drink/i.test(i.name + " " + cat)) return "consumable";
+  if (/tool|instrument|kit|gaming|supplies/i.test(cat + " " + i.name)) return "tool";
+  if (/ammunition|arrows?|bolts?|bullets?|needles?/i.test(cat + " " + i.name)) return "ammo";
+  return i.kind === "aethel" ? "aethel" : "gear";
+}
+const itemColor = i => (ITEM_KINDS.find(k => k[0] === itemKind(i)) || [])[2] || "var(--accent2)";
 function renderGear() {
   const c = State.char;
   const w = carryWeight(c), cap = carryCap(c);
   const att = c.items.filter(i => i.attuned).length;
-  const order = { weapon: 0, armor: 1, shield: 1, magic: 2, gear: 3, aethel: 2, custom: 4 };
-  const items = c.items.slice().sort((a, b) => (b.equipped - a.equipped) || ((order[a.kind] ?? 5) - (order[b.kind] ?? 5)) || a.name.localeCompare(b.name));
+  const row = i => `<div class="swipewrap"><div class="swipebg">Delete</div><div class="li dc swipe" data-swipe="${i.id}" style="--dc:${itemColor(i)}">
+      <button class="t" style="background:none;border:0;text-align:left;padding:0" data-act="itemView" data-id="${i.id}"><b>${esc(i.name)}</b>
+      <span class="mute">${esc(itemLine(i))}</span></button>
+      ${["weapon", "armor", "shield", "magic", "aethel"].includes(i.kind) || i.equippable ? `<button class="chip ${i.equipped ? "on" : ""}" style="margin:0" data-act="equip" data-id="${i.id}">${i.equipped ? "Equipped" : "Equip"}</button>` : ""}
+      <div class="counter"><button class="btn" data-act="qty" data-id="${i.id}" data-d="-1" aria-label="One fewer">\u2212</button><span class="v" style="min-width:30px">${i.qty}</span><button class="btn" data-act="qty" data-id="${i.id}" data-d="1" aria-label="One more">+</button></div></div></div>`;
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const eq = c.items.filter(i => i.equipped).sort(byName);
+  const groups = [eq.length ? ["Equipped", eq, "var(--accent)"] : null].concat(ITEM_KINDS.map(([k, l, col]) => { const part = c.items.filter(i => !i.equipped && itemKind(i) === k).sort(byName); return part.length ? [l, part, col || "var(--accent2)"] : null; })).filter(Boolean);
   return `<div class="card"><h2>Coins</h2><div class="coins">${["cp", "sp", "ep", "gp", "pp"].map(k => `<div><label>${k}</label><input data-k="coins.${k}" data-num inputmode="numeric" value="${int(c.coins[k], 0)}"></div>`).join("")}</div></div>
   <div class="card"><h2>Inventory <small class="grow"></small><button class="btn sm primary" data-act="itemAdd">+ Add</button></h2>
     <div class="row small mute"><span class="grow">Carrying ${Math.round(w * 10) / 10} of ${cap} lb</span><span>Attuned ${att}/3</span></div>
     <div class="weight"><i class="${w > cap ? "over" : ""}" style="width:${clamp(w / cap * 100, 0, 100)}%"></i></div>
-    ${items.length ? `<div class="list" style="margin-top:6px">${items.map(i => `<div class="li">
-      <button class="t" style="background:none;border:0;text-align:left;padding:0" data-act="itemView" data-id="${i.id}"><b>${esc(i.name)}</b>
-      <span class="mute">${esc(itemLine(i))}</span></button>
-      ${["weapon", "armor", "shield", "magic", "aethel"].includes(i.kind) || i.equippable ? `<button class="chip ${i.equipped ? "on" : ""}" style="margin:0" data-act="equip" data-id="${i.id}">${i.equipped ? "Equipped" : "Equip"}</button>` : ""}
-      <div class="counter"><button class="btn" data-act="qty" data-id="${i.id}" data-d="-1">\u2212</button><span class="v" style="min-width:30px">${i.qty}</span><button class="btn" data-act="qty" data-id="${i.id}" data-d="1">+</button></div></div>`).join("")}</div>`
+    ${c.items.length ? groups.map(([l, list, col]) => `<div class="isec" style="--dc:${col}"><div class="isech">${esc(l)}<span>${list.length}</span></div><div class="list">${list.map(row).join("")}</div></div>`).join("")
       : `<div class="empty">${sigilSvg("crystal")}<p>Nothing carried yet. Add gear from the rules, from the Aethel Codex, or your own.</p></div>`}
   </div>`;
+}
+/* Swipe an inventory row left to delete it (Undo comes up for a few seconds). */
+function mountGearSwipe() {
+  $$("[data-swipe]").forEach(row => {
+    let x0 = 0, y0 = 0, dx = 0, on = false, locked = false, pid = null;
+    row.addEventListener("pointerdown", e => { if (e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; on = true; locked = false; pid = e.pointerId; });
+    row.addEventListener("pointermove", e => {
+      if (!on || e.pointerId !== pid) return;
+      const mx = e.clientX - x0, my = e.clientY - y0;
+      if (!locked) { if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { on = false; return; } if (Math.abs(mx) > 12) { locked = true; try { row.setPointerCapture(pid); } catch (err) { /* ignore */ } } else return; }
+      dx = Math.min(0, mx); row.style.transform = `translateX(${dx}px)`; row.classList.add("dragging");
+      row.parentElement.classList.toggle("armed", dx < -row.offsetWidth * .35);
+    });
+    const end = () => {
+      if (!on) return; on = false; row.classList.remove("dragging");
+      if (locked && dx < -row.offsetWidth * .35) { row.style.transform = `translateX(-110%)`; row.dataset.gone = "1"; setTimeout(() => removeItemUndo(row.dataset.swipe), 160); }
+      else { row.style.transform = ""; row.parentElement.classList.remove("armed"); }
+      if (locked) { const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; row.addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => row.removeEventListener("click", stop, { capture: true }), 400); }
+    };
+    row.addEventListener("pointerup", end); row.addEventListener("pointercancel", end);
+  });
+}
+function removeItemUndo(id) {
+  const c = State.char; const pos = c.items.findIndex(x => x.id === id); if (pos < 0) return;
+  const item = c.items[pos]; const atks = c.attacks.filter(a => a.itemId === id); const pins = c.pins.filter(p => p.id === id);
+  c.items.splice(pos, 1); c.attacks = c.attacks.filter(a => a.itemId !== id); unpin(id); saveNow(); render(); buzz(20);
+  undoToast(`${item.name} deleted.`, () => { if (item.qty < 1) item.qty = 1; c.items.splice(Math.min(pos, c.items.length), 0, item); c.attacks.push(...atks); c.pins.push(...pins); saveNow(); render(); });
 }
 function itemLine(i) {
   const bits = [];
@@ -646,9 +718,12 @@ function mountCodex() {
     codexQuery = q.value;
     const res = $("#cres");
     if (codexMode === "rules") {
-      const src = SRD[rulesKind] || [];
-      const list = search(src, q.value, x => x.n, 80);
-      res.innerHTML = list.length ? `<div class="card"><div class="list">${list.map(x => `<button class="li" data-act="rulesView" data-k="${rulesKind}" data-n="${esc(x.n)}"><span class="t"><b>${esc(x.n)}</b><span class="mute">${esc(rulesLine(rulesKind, x))}</span></span></button>`).join("")}</div></div>` : `<div class="empty">No match.</div>`;
+      const src = SRD[rulesKind] || []; const term = q.value.trim();
+      const list = term ? search(src, term, x => x.n, 400) : src;
+      const color = x => rulesKind === "spells" ? srdSpellColor(x) : rulesKind === "magic" ? "#b58cff" : rulesKind === "items" ? itemColor({ kind: x.k, name: x.n, cat: equipCat(x) }) : "";
+      const row = x => `<button class="li dc" style="--dc:${color(x) || "var(--line)"}" data-act="rulesView" data-k="${rulesKind}" data-n="${esc(x.n)}"><span class="t"><b>${esc(x.n)}</b><span class="mute">${esc(rulesLine(rulesKind, x))}</span></span></button>`;
+      const secs = rulesKind === "spells" ? spellSections(list) : rulesKind === "items" ? equipSections(list) : rulesKind === "magic" ? magicSections(list) : null;
+      res.innerHTML = !list.length ? `<div class="empty">No match.</div>` : secs ? groupHtml(secs, row, !!term) : `<div class="card"><div class="list">${list.map(row).join("")}</div></div>`;
       return;
     }
   };
@@ -677,7 +752,9 @@ function renderMore() {
     <button class="li" data-act="tipsAgain"><span class="t"><b>Show the screen tips again</b></span></button>
     <button class="li" data-act="history"><span class="t"><b>What's new</b><span class="mute">Every version's changes</span></span></button>
     <label class="li"><span class="t"><b>Rules</b><span class="mute">Spell slots for half casters and exhaustion follow this</span></span><select data-set="rules" style="width:auto"><option value="2024" ${s.rules !== "2014" ? "selected" : ""}>2024 rules</option><option value="2014" ${s.rules === "2014" ? "selected" : ""}>2014 rules</option></select></label>
-    <label class="li"><span class="t"><b>Vibrate on rolls</b></span><input type="checkbox" data-set="haptics" ${s.haptics ? "checked" : ""}></label></div></div>
+    <label class="li"><span class="t"><b>Vibrate on rolls</b></span><input type="checkbox" data-set="haptics" ${s.haptics ? "checked" : ""}></label>
+    <label class="li"><span class="t"><b>Effects</b><span class="mute">A short animation when you attack, cast or heal</span></span><input type="checkbox" data-set="fx" ${s.fx !== false ? "checked" : ""}></label>
+    <label class="li"><span class="t"><b>Effect sounds</b><span class="mute">Follows your phone's media volume</span></span><input type="checkbox" data-set="fxSound" ${s.fxSound !== false ? "checked" : ""}></label></div></div>
   <div class="card"><h2>About</h2><p class="small" style="margin:0;line-height:1.5">Manaslate ${esc(APP_VERSION)}${IS_ANDROID ? " for Android" : ""}. A free companion for the Aethel campaign. Your data stays on this phone.<br><br>
     This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.<br><br>
     Manaslate is unofficial and isn't affiliated with or endorsed by Wizards of the Coast or World Anvil.</p></div>`;
@@ -792,8 +869,8 @@ function editAttack(id) {
 function rollAttack(id, dmgOnly) {
   const c = State.char; const a = c.attacks.find(x => x.id === id); if (!a) return;
   const dmg = attackDamageExpr(c, a);
-  if (dmgOnly) { if (dmg) doRoll(a.name + " damage", dmg, { kind: a.dmgType ? "Damage (" + a.dmgType.toLowerCase() + ")" : "Damage" }); return; }
-  doAttack(a.name, "1d20" + (attackHit(c, a) >= 0 ? "+" : "") + attackHit(c, a), dmg, a.dmgType);
+  if (dmgOnly) { if (dmg) doRoll(a.name + " damage", dmg, { kind: a.dmgType ? "Damage (" + a.dmgType.toLowerCase() + ")" : "Damage", fx: a.dmgType || "slashing" }); return; }
+  doAttack(a.name, "1d20" + (attackHit(c, a) >= 0 ? "+" : "") + attackHit(c, a), dmg, a.dmgType, a.dmgType || "slashing");
 }
 function togglePin(type, id) {
   const c = State.char;
@@ -804,6 +881,33 @@ function togglePin(type, id) {
 function unpin(id) { const c = State.char; c.pins = c.pins.filter(p => p.id !== id); }
 
 /* ---------------- Spells ---------------- */
+/* ---------------- Grouped lists (no list is ever one long wall) ---------------- */
+/* sections: [label, items, color]. Folded unless open is true; a search opens every section. */
+function groupHtml(sections, row, open) {
+  sections = sections.filter(x => x[1].length);
+  if (!sections.length) return `<div class="empty">No match.</div>`;
+  const all = open || sections.length === 1;
+  return sections.map(([label, items, color]) => `<details class="grp"${all ? " open" : ""}${color ? ` style="--dc:${color}"` : ""}><summary><b>${esc(label)}</b><span>${items.length}</span></summary><div class="list">${items.map(row).join("")}</div></details>`).join("");
+}
+const LEVEL_NAMES = ["Cantrips", "Level 1", "Level 2", "Level 3", "Level 4", "Level 5", "Level 6", "Level 7", "Level 8", "Level 9"];
+const spellSections = list => LEVEL_NAMES.map((l, i) => [l, list.filter(x => x.l === i)]);
+const srdSpellColor = x => spellColor({ dmgType: x.dt, sc: x.sc, hl: x.hl });
+const EQUIP_ORDER = ["Simple Melee Weapons", "Simple Ranged Weapons", "Martial Melee Weapons", "Martial Ranged Weapons", "Light Armor", "Medium Armor", "Heavy Armor", "Shields", "Ammunition", "Adventuring Gear", "Equipment Packs", "Arcane Foci", "Druidic Foci", "Holy Symbols", "Artisan's Tools", "Other Tools", "Gaming Sets", "Musical Instruments"];
+const equipCat = x => x.wc || x.ak || x.gc || (x.k === "shield" ? "Shields" : "Other");
+function equipSections(list) {
+  const cats = [...new Set(list.map(equipCat))].sort((a, b) => ((EQUIP_ORDER.indexOf(a) + 1) || 99) - ((EQUIP_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b));
+  return cats.map(k => [k, list.filter(x => equipCat(x) === k), itemColor({ kind: /weapon/i.test(k) ? "weapon" : /armor|shield/i.test(k) ? "armor" : "gear", name: k, cat: k })]);
+}
+const MAGIC_ORDER = ["Weapons", "Armor", "Potions", "Rings", "Wands", "Staffs", "Wondrous Items"];
+const RARITIES = ["Common", "Uncommon", "Rare", "Very Rare", "Legendary", "Artifact"];
+const rarityOf = x => /varies|,|or /i.test(x.ra) ? "Varies" : (RARITIES.find(r => new RegExp("^" + r, "i").test(x.ra)) || "Varies");
+function magicSections(list) {
+  const cats = [...new Set(list.map(x => x.mc || "Other"))].sort((a, b) => ((MAGIC_ORDER.indexOf(a) + 1) || 99) - ((MAGIC_ORDER.indexOf(b) + 1) || 99));
+  return cats.map(k => [k, list.filter(x => (x.mc || "Other") === k).sort((a, b) => RARITIES.indexOf(rarityOf(a)) - RARITIES.indexOf(rarityOf(b)) || a.n.localeCompare(b.n)), "#b58cff"]);
+}
+/* Chips row helper: [[value, label]], current value, data attribute name. */
+const chipRow = (opts, cur, attr) => `<div class="chips">${opts.map(([v, l]) => `<button class="chip ${String(cur) === String(v) ? "on" : ""}" data-${attr}="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
+
 function addSpellSheet() {
   const c = State.char;
   openSheet("Add a spell", `<div class="searchbox"><input id="sq" type="search" placeholder="Search the rules spells" autocomplete="off"></div>
@@ -814,19 +918,28 @@ function addSpellSheet() {
     <label class="f">What it does</label><textarea id="cdesc" style="min-height:70px"></textarea><button class="btn primary" style="margin-top:8px" data-custom>Add my spell</button></div>`, {
     mount: (el, close) => {
       let lvl = -1;
-      const levels = () => { $("#sl", el).innerHTML = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(l => `<button class="chip ${l === lvl ? "on" : ""}" data-l="${l}">${l === -1 ? "All" : l === 0 ? "Cantrip" : l}</button>`).join(""); };
+      const mine = [...new Set(c.classes.map(k => k.name).filter(n => SRD.spells.some(s => s.cl.includes(n))))];
+      let cls = mine.length ? "mine" : "all";
+      const levels = () => { $("#sl", el).innerHTML = (mine.length ? chipRow([["mine", "My class: " + mine.join(", ")], ["all", "All classes"]], cls, "cls") : "") +
+        chipRow([-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(l => [l, l === -1 ? "All levels" : l === 0 ? "Cantrip" : "Level " + l]), lvl, "l"); };
       const draw = () => {
         let src = SRD.spells; if (lvl >= 0) src = src.filter(s => s.l === lvl);
-        const list = search(src, $("#sq", el).value, s => s.n, 60);
-        $("#sres", el).innerHTML = `<div class="list">${list.map(s => `<div class="li"><span class="t"><b>${esc(s.n)}</b><span class="mute">${s.l ? "Level " + s.l : "Cantrip"} \u00b7 ${esc(s.cl.join(", "))}</span></span>
-          ${c.spells.list.some(x => x.name === s.n) ? `<span class="badge acc">Added</span>` : `<button class="btn sm" data-add="${esc(s.n)}">Add</button>`}</div>`).join("")}</div>`;
+        if (cls === "mine") src = src.filter(s => s.cl.some(n => mine.includes(n)));
+        const term = $("#sq", el).value.trim();
+        let list = term ? search(src, term, s => s.n, 400) : src; let note = "";
+        // A search that finds nothing on your class list looks through every class.
+        if (term && !list.length && cls === "mine") { list = search(SRD.spells.filter(s => lvl < 0 || s.l === lvl), term, s => s.n, 400); if (list.length) note = `<p class="small mute">Not on your class list, so showing every class.</p>`; }
+        const row = s => `<div class="li dc" style="--dc:${srdSpellColor(s) || "var(--line)"}"><span class="t"><b>${esc(s.n)}</b><span class="mute">${esc([s.sc, s.dt ? s.dt.toLowerCase() : "", s.cl.join(", ")].filter(Boolean).join(" \u00b7 "))}</span></span>
+          ${c.spells.list.some(x => x.name === s.n) ? `<span class="badge acc">Added</span>` : `<button class="btn sm" data-add="${esc(s.n)}">Add</button>`}</div>`;
+        $("#sres", el).innerHTML = note + groupHtml(spellSections(list), row, !!term || lvl >= 0);
       };
       levels(); draw();
       $("#sq", el).addEventListener("input", draw);
       el.addEventListener("click", e => {
         const b = e.target.closest("button"); if (!b) return;
         if (b.dataset.l !== undefined) { lvl = +b.dataset.l; levels(); draw(); }
-        if (b.dataset.add) { const s = SRD.spells.find(x => x.n === b.dataset.add); c.spells.list.push(spellFromSrd(s)); saveNow(); draw(); toast(s.n + " added."); }
+        if (b.dataset.cls) { cls = b.dataset.cls; levels(); draw(); }
+        if (b.dataset.add) { const s = SRD.spells.find(x => x.n === b.dataset.add); c.spells.list.push(spellFromSrd(s)); saveNow(); b.outerHTML = `<span class="badge acc">Added</span>`; toast(s.n + " added."); }
         if (b.dataset.custom !== undefined) {
           const n = $("#cn", el).value.trim(); if (!n) { toast("Give it a name."); return; }
           const d = $("#cd", el).value.trim(); if (d && !rollExpr(d)) { toast("Damage dice should look like 3d6."); return; }
@@ -865,10 +978,10 @@ function castSpell(id) {
   const finish = slot => {
     const dmg = spellDamageFor(c, s, slot);
     const heal = spellHealFor(c, s, slot);
-    if (heal && !dmg) { doRoll(s.name + " healing", heal, { kind: "Healing" }); saveNow(); render(); return; }
-    if (s.attack) doAttack(s.name, "1d20+" + spellAttack(c), dmg, s.dmgType);
-    else if (dmg) doRoll(s.name + (s.save ? ` (${s.save.toUpperCase()} save DC ${spellDC(c)})` : ""), dmg, { kind: "Damage" + (s.dmgType ? " (" + s.dmgType.toLowerCase() + ")" : "") });
-    else toast(`${s.name} cast${slot ? " at level " + slot : ""}.${s.save ? ` ${s.save.toUpperCase()} save DC ${spellDC(c)}.` : ""}`);
+    if (heal && !dmg) { doRoll(s.name + " healing", heal, { kind: "Healing", fx: "healing" }); saveNow(); render(); return; }
+    if (s.attack) doAttack(s.name, "1d20+" + spellAttack(c), dmg, s.dmgType, s.dmgType || "magic");
+    else if (dmg) doRoll(s.name + (s.save ? ` (${s.save.toUpperCase()} save DC ${spellDC(c)})` : ""), dmg, { kind: "Damage" + (s.dmgType ? " (" + s.dmgType.toLowerCase() + ")" : ""), fx: s.dmgType || "magic" });
+    else { toast(`${s.name} cast${slot ? " at level " + slot : ""}.${s.save ? ` ${s.save.toUpperCase()} save DC ${spellDC(c)}.` : ""}`); FX.play("magic"); }
     saveNow(); render();
   };
   if (!s.level) { finish(0); return; }
@@ -890,7 +1003,7 @@ function castSpell(id) {
 
 /* ---------------- Items ---------------- */
 function addItemSheet(startMode) {
-  const c = State.char; let mode = startMode || "rules"; let kind = "items";
+  const c = State.char; let mode = startMode || "rules"; let kind = "items"; let rar = ""; let waRows = null;
   openSheet("Add to inventory", `<div class="seg" id="im"></div><div id="ib" style="margin-top:10px"></div>`, {
     onClose: () => render(),
     mount: (el, close) => {
@@ -906,22 +1019,27 @@ function addItemSheet(startMode) {
         }
         if (mode === "aethel") {
           if (!Codex.list.length) { ib.innerHTML = `<div class="empty">The Aethel Codex is empty on this phone. ${WA.ready() ? "Sync it in the Codex tab." : "Connect World Anvil in More first."}</div>`; return; }
-          const items = waItems();
-          if (!items.length) { ib.innerHTML = `<div class="empty">No Aethel items are revealed to you yet.</div>`; return; }
-          ib.innerHTML = `<input id="xq2" type="search" placeholder="Search Aethel items"><div id="xr" style="margin-top:8px"></div>`;
+          if (!waItems().length) { ib.innerHTML = `<div class="empty">No Aethel items are revealed to you yet.</div>`; return; }
+          ib.innerHTML = `<input id="xq2" type="search" placeholder="Search Aethel items"><div id="xr" style="margin-top:8px"><div class="empty">Opening...</div></div>`;
           const go2 = () => {
-            const q = $("#xq2", el).value;
-            const list = q.trim() ? search(items, q, a => a.title + " " + a.tags, 80) : items.slice().sort((a, b) => a.title.localeCompare(b.title));
-            $("#xr", el).innerHTML = list.length ? `<div class="list">${list.map(a => `<div class="li"><span class="t"><b>${esc(a.title)}</b><span class="mute">${esc([clsName(a.cls), a.cat].filter(Boolean).join(" \u00b7 "))}</span></span><button class="btn sm" data-wa="${esc(a.id)}">Add</button></div>`).join("")}</div>` : `<div class="empty">No match.</div>`;
+            if (!waRows) return;
+            const term = $("#xq2", el).value.trim();
+            const list = term ? search(waRows, term, r => r.name + " " + r.cat + " " + (r.from || ""), 300) : waRows;
+            $("#xr", el).innerHTML = waRowsHtml(list, !!term, waRows);
           };
-          $("#xq2", el).addEventListener("input", go2); go2();
+          $("#xq2", el).addEventListener("input", go2);
+          (waRows ? Promise.resolve() : waItemRows().then(r => { waRows = r; })).then(go2);
           return;
         }
         ib.innerHTML = `<div class="scrollx" style="margin-bottom:8px">${[["items", "Equipment"], ["magic", "Magic items"]].map(([k, l]) => `<button class="chip ${kind === k ? "on" : ""}" data-kind="${k}">${l}</button>`).join("")}</div>
+          ${kind === "magic" ? chipRow([["", "Any rarity"]].concat(RARITIES.concat("Varies").map(r => [r, r])), rar, "rar") : ""}
           <input id="xq3" type="search" placeholder="Search ${kind === "magic" ? "magic items" : "weapons, armor, gear"}"><div id="xr" style="margin-top:8px"></div>`;
         const go3 = () => {
-          const list = search(SRD[kind], $("#xq3", el).value, x => x.n, 60);
-          $("#xr", el).innerHTML = `<div class="list">${list.map(x => `<div class="li"><span class="t"><b>${esc(x.n)}</b><span class="mute">${esc(rulesLine(kind, x))}</span></span><button class="btn sm" data-srd="${esc(x.n)}">Add</button></div>`).join("")}</div>`;
+          const term = $("#xq3", el).value.trim();
+          let src = SRD[kind]; if (kind === "magic" && rar) src = src.filter(x => rarityOf(x) === rar);
+          const list = term ? search(src, term, x => x.n, 300) : src;
+          const row = x => `<div class="li dc" style="--dc:${kind === "magic" ? "#b58cff" : itemColor({ kind: x.k, name: x.n, cat: equipCat(x) })}"><span class="t"><b>${esc(x.n)}</b><span class="mute">${esc(rulesLine(kind, x))}</span></span><button class="btn sm" data-srd="${esc(x.n)}">Add</button></div>`;
+          $("#xr", el).innerHTML = groupHtml(kind === "magic" ? magicSections(list) : equipSections(list), row, !!term);
         };
         $("#xq3", el).addEventListener("input", go3); go3();
       };
@@ -930,6 +1048,8 @@ function addItemSheet(startMode) {
         const b = e.target.closest("button"); if (!b) return;
         if (b.dataset.m) { mode = b.dataset.m; draw(); }
         if (b.dataset.kind) { kind = b.dataset.kind; draw(); }
+        if (b.dataset.rar !== undefined) { rar = b.dataset.rar; draw(); }
+        if (b.dataset.row !== undefined) { const r = waRows[int(b.dataset.row)]; b.disabled = true; try { await addItemFromRow(c, r); toast(r.name + " added."); b.outerHTML = `<span class="badge acc">Added</span>`; } catch (err) { b.disabled = false; toast(err.message, 3500); } }
         if (b.dataset.srd) { const x = SRD[kind].find(y => y.n === b.dataset.srd); addItemFromSrd(c, x); toast(x.n + " added."); b.outerHTML = `<span class="badge acc">Added</span>`; }
         if (b.dataset.wa) { b.disabled = true; b.textContent = "..."; try { const n = await addItemFromWa(c, b.dataset.wa); toast(n + " added."); b.outerHTML = `<span class="badge acc">Added</span>`; } catch (err) { b.disabled = false; b.textContent = "Add"; toast(err.message, 3500); } }
         if (b.dataset.addc !== undefined) {
@@ -941,6 +1061,13 @@ function addItemSheet(startMode) {
       });
     },
   });
+}
+/* Aethel item rows grouped by their table ("Armor", "Melee weapons"...), each with its own Add. */
+function waRowsHtml(list, open, all) {
+  all = all || list;
+  const cats = [...new Set(list.map(r => r.cat))];
+  const row = r => `<div class="li dc" style="--dc:${itemColor({ kind: r.kind, name: r.name, cat: r.cat })}"><span class="t"><b>${esc(r.name)}</b><span class="mute">${esc(rowLine(r))}</span>${r.notes && !r.whole ? `<span class="mute rownote">${esc(r.notes)}</span>` : ""}</span><button class="btn sm" data-row="${all.indexOf(r)}">Add</button></div>`;
+  return groupHtml(cats.map(k => [k, list.filter(r => r.cat === k), itemColor({ kind: (list.find(r => r.cat === k) || {}).kind, name: k, cat: k })]), row, open);
 }
 function addItemFromSrd(c, x) {
   const it = { id: uid(), name: x.n, kind: x.k, qty: 1, weight: x.w || 0, cost: x.$ || "", desc: x.d || x.hd || "", src: "srd", equipped: false, attuned: false, charges: { cur: 0, max: 0 } };
@@ -1027,17 +1154,25 @@ async function viewArticle(id) {
     }
   }
   const p = articleParts(art);
+  // Item lists (tables of armor, weapons, gear) show like the gear picker, each row with its own Add.
+  const rows = State.char && ITEM_CLASSES.includes(art.entityClass || meta.cls) ? tableItems(art).map(r => Object.assign(r, { waId: id, url: art.url || meta.url || "", from: meta.title })) : [];
+  if (rows.length) p.body = p.body.replace(/<table>[\s\S]*?<\/table>/g, "").replace(/<h[345]>[^<]*<\/h[345]>\s*(?=<h[345]>|$)/g, "");
   el.innerHTML = `${p.cover ? `<img class="cover" src="${esc(p.cover)}" alt="" onerror="this.remove()">` : p.coverId ? `<span class="waimgph cover" data-img="${esc(p.coverId)}"></span>` : ""}
     <div class="chips">${[clsName(art.entityClass || meta.cls), meta.cat].filter(Boolean).map(x => `<span class="badge acc" style="margin:0 6px 6px 0">${esc(x)}</span>`).join("")}</div>
     ${p.excerpt ? `<p class="prose" style="color:var(--accent2);font-family:var(--font);font-style:italic">${esc(p.excerpt)}</p>` : ""}
     ${p.facts.length ? `<div class="card"><dl class="facts">${p.facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl></div>` : ""}
+    ${rows.length ? `<div class="card"><h2>Items <small class="grow"></small><small>${rows.length}</small></h2><input id="arq" type="search" placeholder="Search these items"><div id="arows" style="margin-top:8px">${waRowsHtml(rows, false, rows)}</div></div>` : ""}
     <div class="prose">${p.body}</div>
     ${p.sections.map(([k, v]) => `<h3 style="color:var(--accent);font-size:1rem;margin:16px 0 6px">${esc(k)}</h3><div class="prose">${v}</div>`).join("")}
     ${note ? `<p class="small mute">${note}</p>` : `<p class="small mute">Saved on this phone ${ago(art._savedAt || Date.now())}.</p>`}
     <div class="btnrow">${State.char ? `<button class="btn primary" data-additem>Add to inventory</button>` : ""}${art.url ? `<a class="btn" href="${esc(art.url)}" target="_blank" rel="noopener">Open on World Anvil</a>` : ""}</div>`;
   Images.fill(el);
   const b = $("[data-additem]", el);
-  if (b && !ITEM_CLASSES.includes(art.entityClass || meta.cls)) b.remove();
+  if (b && (!ITEM_CLASSES.includes(art.entityClass || meta.cls) || rows.length)) b.remove();
+  if (rows.length) {
+    $("#arq", el).addEventListener("input", e => { const t = e.target.value.trim(); $("#arows", el).innerHTML = waRowsHtml(t ? search(rows, t, r => r.name + " " + r.cat, 300) : rows, !!t, rows); });
+    $("#arows", el).addEventListener("click", async e => { const x = e.target.closest("[data-row]"); if (!x) return; const r = rows[int(x.dataset.row)]; x.disabled = true; await addItemFromRow(State.char, r); toast(r.name + " added to your inventory."); x.outerHTML = `<span class="badge acc">Added</span>`; });
+  }
   if (b) b.onclick = async () => { b.disabled = true; try { const n = await addItemFromWa(State.char, id); toast(n + " added to your inventory."); b.textContent = "Added"; } catch (e) { b.disabled = false; toast(e.message, 3500); } };
 }
 function viewRules(kind, name) {
@@ -1067,7 +1202,7 @@ function waSettings() {
     <div class="btnrow"><button class="btn primary" data-test>Save and test</button>${s.waToken ? `<button class="btn danger" data-forget>Remove token</button>` : ""}</div>
     <div id="wres" class="small" style="margin-top:10px"></div>
     <div class="card" style="margin-top:16px"><h2>Game master tools</h2><p class="small" style="margin-top:0">With your own token saved above, list your worlds to get the Aethel world id for the relay, then make the invite link for your players.</p>
-      <div class="btnrow"><button class="btn sm" data-worlds>Find my worlds</button><button class="btn sm" data-invite>Make player invite link</button><button class="btn sm danger" data-clear>Clear Codex on this phone</button></div><div id="gm" class="small" style="margin-top:8px"></div></div>`, {
+      <div class="btnrow"><button class="btn sm" data-worlds>Find my worlds</button><button class="btn sm" data-invite>Make player invite link</button><button class="btn sm" data-export>Export Codex list</button><button class="btn sm danger" data-clear>Clear Codex on this phone</button></div><div id="gm" class="small" style="margin-top:8px"></div></div>`, {
     onClose: () => render(),
     mount: (el) => {
       const res = $("#wres", el);
@@ -1102,6 +1237,10 @@ function waSettings() {
         gm.innerHTML = `<p>Send this to your players. On iPhone it opens Manaslate with the relay set; on Android they paste it in the relay box above.</p><input readonly value="${esc(link)}" onclick="this.select()">`;
         try { await navigator.clipboard.writeText(link); toast("Invite link copied."); } catch (e) { /* manual copy */ }
       };
+      $("[data-export]", el).onclick = () => {
+        if (!Codex.list.length) { toast("Sync the Codex first."); return; }
+        saveTextFile(`Manaslate Codex list ${new Date().toISOString().slice(0, 10)}.json`, codexExport(), "The Codex list has every article's title, group, nation and links (no token, nothing hidden). Send it to whoever is sorting the Codex.");
+      };
       $("[data-clear]", el).onclick = async () => { if (await confirmBox("Clear the Codex?", "Removes the synced Aethel articles from this phone. Sync again to get them back.", "Clear", true)) { await Codex.clearAll(); toast("Codex cleared."); } };
     },
   });
@@ -1123,6 +1262,7 @@ function themeStudio() {
     <h3 style="color:var(--accent);margin:18px 0 8px">Colors</h3>
     <div class="grid3"><div><label class="f">Main glow</label><input type="color" data-t="accent" value="${t.accent}"></div><div><label class="f">Second color</label><input type="color" data-t="accent2" value="${t.accent2}"></div><div><label class="f">Background</label><input type="color" data-t="bg" value="${t.bg}"></div></div>
     <p class="small mute">Backgrounds always stay dark. Light picks are deepened automatically.</p>
+    <label class="li"><span class="t"><b>Nations in their own colors</b><span class="mute">Codex tiles, pages and filters use each nation's map color, whatever this theme is.</span></span><input type="checkbox" id="nColors" ${State.settings.nationColors !== false ? "checked" : ""}></label>
     <div class="grid2"><div><label class="f">Font</label><select data-t="font">${Object.entries(FONTS).map(([k, f]) => `<option value="${k}" ${t.font === k ? "selected" : ""}>${f[0]}</option>`).join("")}</select><div class="small mute" style="font-family:var(--font);margin-top:4px;font-size:1rem">By rail and rune</div></div>
     <div><label class="f">Panels</label><select data-t="style">${Object.entries(STYLES).map(([k, l]) => `<option value="${k}" ${t.style === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <div><label class="f">Texture</label><select data-t="texture">${[["none", "None"], ["glyphs", "Glyphwork"], ["rails", "Manarail lines"], ["circuit", "Arcane circuitry"], ["embers", "Arcflame embers"], ["veins", "Corruption veins"], ["stars", "Moonlit stars"]].map(([k, l]) => `<option value="${k}" ${t.texture === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
@@ -1140,7 +1280,7 @@ function themeStudio() {
       const sb = $(".sb", el);
       const redraw = () => { const y = sb.scrollTop; sb.innerHTML = body(); sb.scrollTop = y; };
       el.addEventListener("input", e => { const k = e.target.dataset.t; if (!k) return; t[k] = e.target.type === "range" ? int(e.target.value) : e.target.value; preview(); });
-      el.addEventListener("change", e => { if (e.target.dataset.t) saveSoon(); });
+      el.addEventListener("change", e => { if (e.target.dataset.t) saveSoon(); if (e.target.id === "nColors") { State.settings.nationColors = e.target.checked; saveSettings(); } });
       el.addEventListener("click", e => {
         const b = e.target.closest("button"); if (!b) return;
         if (b.dataset.p) { const p = PRESETS[b.dataset.p]; t = Object.assign({}, t, p, { preset: b.dataset.p }); delete t.name; preview(); redraw(); }
@@ -1283,6 +1423,21 @@ function editTracker(id) {
 }
 
 /* ---------------- Backup ---------------- */
+/* Saves or shares a text file: Documents/Manaslate on Android, the share sheet or a download elsewhere. */
+function saveTextFile(name, text, note) {
+  if (IS_ANDROID) {
+    let r = {}; try { r = JSON.parse(window.AndroidBridge.saveBackup(name, text)); } catch (e) { r = { ok: false, error: String(e) }; }
+    toast(r.ok ? "Saved to " + (r.where || "Documents/Manaslate") + "." : "Saving failed: " + (r.error || "unknown"), 4000); return;
+  }
+  const file = new File([text], name, { type: "application/json" });
+  openSheet("Export", `<p class="prose" style="margin-top:0">${esc(note || "")} (${Math.ceil(text.length / 1024)} KB)</p>`, {
+    footer: `<button class="btn" data-dl>Download</button><button class="btn primary" data-share>Share or save</button>`,
+    mount: (el, close) => {
+      $("[data-share]", el).onclick = async () => { if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); close(); } catch (e) { if (e.name !== "AbortError") toast("Sharing didn't work. Try Download."); } } else toast("Sharing isn't available here. Use Download."); };
+      $("[data-dl]", el).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); close(); };
+    },
+  });
+}
 async function backup() {
   await saveNow();
   const text = makeBackup();
@@ -1327,11 +1482,11 @@ function guide() {
   openSheet("How to use Manaslate", `<div class="guide">
     <p>Manaslate is your character sheet, dice and Aethel Codex in one app. It works with no signal; only syncing the Codex needs internet.</p>
     <h3>Getting started</h3><ul><li>Create a character, then tap the pencil at the top to set classes, ability scores, saving throws and skills.</li><li>Bonuses, proficiency, spell save DC, spell slots, AC from your armor and passive scores are all worked out for you.</li></ul>
-    <h3>Rolling</h3><ul><li>Tap an ability for a check, a save or skill to roll it, or the initiative box.</li><li>On Actions, tap Hit to roll the attack and its damage together. A natural 20 doubles the damage dice. Tap Damage to roll damage on its own.</li><li>The round d20 button opens the dice tray: build any roll, set advantage or disadvantage, and see recent rolls.</li></ul>
+    <h3>Rolling</h3><ul><li>Tap an ability for a check, a save or skill to roll it, or the initiative box.</li><li>On Actions, tap Hit to roll the attack and its damage together. A natural 20 doubles the damage dice. Tap Damage to roll damage on its own.</li><li>Attacks, spells and healing play a short effect and sound for their damage type. Turn either off in More.</li><li>The round d20 button opens the dice tray: build any roll, set advantage or disadvantage, and see recent rolls.</li></ul>
     <h3>Hit points and rests</h3><ul><li>Damage uses temporary HP first. At 0 HP, death saves appear on your sheet.</li><li>Short rest: spend hit dice to heal; pact slots and short-rest trackers come back. Long rest: full HP, all slots, half your hit dice, trackers reset, one level of exhaustion removed.</li></ul>
-    <h3>Spells</h3><ul><li>Add spells from the rules or make your own (glyphwork, item spells). Tap the pip to mark prepared.</li><li>Cast picks a slot, spends it and rolls the damage or spell attack. Tap slot pips to fix counts by hand.</li></ul>
-    <h3>Gear</h3><ul><li>Add from the rules, from the Aethel Codex, or your own. Weapons from the rules become attacks automatically.</li><li>Equip armor and shields to set your AC. Set charges on wands and glowstone cells. Pin anything you use often to the quick bar.</li></ul>
-    <h3>The Aethel Codex</h3><ul><li>Your game master sends an invite link. Open it (iPhone) or paste it in More > World Anvil (Android).</li><li>Make a personal API token on World Anvil and paste it in the same place. It stays on your phone.</li><li>Tap Sync in the Codex. You only get what World Anvil lets your account see, so secrets stay secret until they're revealed.</li><li>Sync reads every article you can see and keeps it on your phone, so the Codex works with no signal.</li><li>Browse by group (Places, People, Factions, Items...). Inside a group, tap filters to narrow it: Places filter by nation, region and terrain, and filters combine.</li><li>Underlined names inside an article open that article. Items can go straight into your inventory.</li></ul>
+    <h3>Spells</h3><ul><li>Add spells from the rules or make your own (glyphwork, item spells). Tap the pip to mark prepared. The spell list is grouped by level and starts on your class.</li><li>Cast picks a slot, spends it and rolls the damage or spell attack.</li><li>Tap a row of slots to spend one (Undo shows for a moment). When a level is empty, tap Refill. A long rest refills everything.</li></ul>
+    <h3>Gear</h3><ul><li>Add from the rules, from the Aethel Codex, or your own. Weapons from the rules become attacks automatically.</li><li>Equip armor and shields to set your AC. Set charges on wands and glowstone cells. Pin anything you use often to the quick bar.</li><li>Your inventory is grouped by kind and color coded. Swipe an item left to delete it; Undo shows for a few seconds. Lowering a count below 1 does the same.</li><li>Aethel price lists (armor, weapons, gear tables) are split into separate items, each with its own Add.</li></ul>
+    <h3>The Aethel Codex</h3><ul><li>Your game master sends an invite link. Open it (iPhone) or paste it in More > World Anvil (Android).</li><li>Make a personal API token on World Anvil and paste it in the same place. It stays on your phone.</li><li>Tap Sync in the Codex. You only get what World Anvil lets your account see, so secrets stay secret until they're revealed.</li><li>Sync reads every article you can see and keeps it on your phone, so the Codex works with no signal.</li><li>Browse by group (Places, People, Factions, Items...). Inside a group, tap filters to narrow it: Places filter by nation, region and terrain, and filters combine.</li><li>Nations have their own pages with everything tied to them, in their map colors. History opens with a timeline and the important documents.</li><li>Underlined names inside an article open that article. Items can go straight into your inventory.</li></ul>
     <h3>Make it yours</h3><ul><li>More > Theme studio: faction looks, your own colors, font, panels, texture, glow, sigil, motto and portrait. Each character can have its own look.</li><li>Arrange sheet (More, or the bottom of the Sheet): drag sections by the \u2630 handle, make them Full or Half width or Folded to a title, and hide what you don't use.</li></ul>
     <h3>From a paper sheet</h3><ul><li>New character > Fill in from a photo, or a character's menu > Update from a photo. Lay the sheet flat in good light.</li><li>The app reads the printed labels and the handwriting next to them on your phone. Handwriting is often misread, so you check every value next to the photo before saving.</li></ul>
     <h3>Backups</h3><ul><li>Everything lives only on this phone. More > Backup saves one file with every character${IS_ANDROID ? " to Documents/Manaslate" : " (Share or Download)"}. Restore works on iPhone and Android.</li>${IS_ANDROID ? "" : "<li>Deleting the Home Screen icon erases the app's data on iPhone, so back up first.</li>"}</ul>
@@ -1386,18 +1541,23 @@ document.addEventListener("click", async e => {
     case "spellView": viewSpell(id); break;
     case "cast": castSpell(id); break;
     case "prep": { const s = c.spells.list.find(x => x.id === id); if (s.level) { s.prepared = !s.prepared; saveNow(); render(); } break; }
-    /* A lit pip spends one slot; a dark pip gets one back. */
-    case "slot": { const l = int(b.dataset.l), j = int(b.dataset.j); const m = slotMax(c)[l - 1]; const used = int(c.spells.used[l], 0); c.spells.used[l] = clamp(j < m - used ? used + 1 : used - 1, 0, m); buzz(); saveNow(); render(); break; }
-    case "pact": { const ps = pactSlots(c); const j = int(b.dataset.j); c.spells.pactUsed = clamp(j < ps.max - ps.used ? ps.used + 1 : ps.used - 1, 0, ps.max); buzz(); saveNow(); render(); break; }
+    /* Any tap on a level's slots spends one (Undo for a moment); an empty level offers Refill. */
+    case "slot": { const l = int(b.dataset.l); const m = slotMax(c)[l - 1]; const used = int(c.spells.used[l], 0); if (used >= m) break;
+      c.spells.used[l] = used + 1; buzz(); saveNow(); render(); undoToast(`Level ${l} slot spent, ${m - used - 1} left.`, () => { c.spells.used[l] = Math.max(0, int(c.spells.used[l], 0) - 1); saveNow(); render(); }, 3000); break; }
+    case "slotRefill": { const l = int(b.dataset.l); c.spells.used[l] = 0; buzz(); saveNow(); render(); toast(`Level ${l} slots refilled.`); break; }
+    case "pact": { const ps = pactSlots(c); if (ps.used >= ps.max) break; c.spells.pactUsed = ps.used + 1; buzz(); saveNow(); render();
+      undoToast(`Pact slot spent, ${ps.max - ps.used - 1} left.`, () => { c.spells.pactUsed = Math.max(0, int(c.spells.pactUsed, 0) - 1); saveNow(); render(); }, 3000); break; }
+    case "pactRefill": c.spells.pactUsed = 0; buzz(); saveNow(); render(); toast("Pact slots refilled."); break;
     case "itemAdd": addItemSheet(); break;
     case "itemView": viewItem(id); break;
     case "equip": { const i = c.items.find(x => x.id === id); i.equipped = !i.equipped; if (i.equipped && i.kind === "armor") c.items.forEach(x => { if (x !== i && x.kind === "armor") x.equipped = false; }); saveNow(); render(); break; }
-    case "qty": { const i = c.items.find(x => x.id === id); i.qty = Math.max(0, i.qty + int(b.dataset.d)); saveNow(); render(); break; }
+    case "qty": { const i = c.items.find(x => x.id === id); const n = i.qty + int(b.dataset.d); if (n < 1) { removeItemUndo(id); break; } i.qty = n; saveNow(); render(); break; }
     case "codexMode": codexMode = k; codexQuery = ""; render(); break;
     case "rulesKind": rulesKind = k; codexQuery = ""; render(); break;
     case "codexGroup": codexPick(k); window.scrollTo(0, 0); render(); break;
     case "codexSync": codexSync(b); break;
     case "waView": viewArticle(id); break;
+    case "histView": viewHistory(id); break;
     case "rulesView": viewRules(k, b.dataset.n); break;
     case "waSettings": waSettings(); break;
     case "switchChar": State.activeId = id; saveNow(); applyTheme(); go("sheet"); break;

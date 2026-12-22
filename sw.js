@@ -1,8 +1,8 @@
 /* Manaslate offline copy. Only caches named "manaslate-..." are ever touched: the other apps on
    epsilon660.github.io keep theirs. World Anvil requests always go to the network; the Codex keeps its own copies. */
 const PREFIX = "manaslate-";
-const CACHE = PREFIX + "202612171702";
-const FILES = ["./", "aethel.js", "app.css", "app.js", "core.js", "fonts/cinzel.woff2", "fonts/cormorant.woff2", "fonts/imfell.woff2", "fonts/marcellus.woff2", "fonts/metamorphous.woff2", "fonts/pirata.woff2", "fonts/uncial.woff2", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "sheetscan.js", "srd.js"];
+const CACHE = PREFIX + "202612221755";
+const FILES = ["./", "aethel.js", "app.css", "app.js", "core.js", "fonts/cinzel.woff2", "fonts/cormorant.woff2", "fonts/imfell.woff2", "fonts/marcellus.woff2", "fonts/metamorphous.woff2", "fonts/pirata.woff2", "fonts/uncial.woff2", "fx.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "sheetscan.js", "srd.js"];
 const LIB = PREFIX + "lib-1";   // the sheet reader: kept across app updates
 const FRESH = /\/(|index\.html|[a-z]+\.js|app\.css|manifest\.webmanifest)$/;   // app files: newest when online
 

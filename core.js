@@ -2,7 +2,7 @@
    No user interface here; app.js draws the screens. */
 "use strict";
 
-const APP_VERSION = "1.1";
+const APP_VERSION = "1.2";
 /* The key relay that holds the World Anvil application key. Not a secret: it only works together with each
    player's own World Anvil token. Filled in from version.json ("relay_url") by build.py. */
 const DEFAULT_RELAY = "https://manaslate-relay.warhammer40roleplay.workers.dev";
@@ -438,16 +438,27 @@ const WA = {
     }
     return out;
   },
+  /* Timeline entries (World Anvil "history" entries) of the campaign world. Relay version 3 or newer. */
+  async listHistories(worldId) {
+    const out = [];
+    for (let off = 0; off < 3000; off += 50) {
+      const d = await this.call("POST", "world/histories", { id: worldId }, { limit: 50, offset: off });
+      const list = d.entities || []; out.push(...list);
+      if (list.length < 50) break;
+    }
+    return out;
+  },
+  history(id) { return this.call("GET", "history", { id, granularity: "1" }); },
   article(id) { return this.call("GET", "article", { id, granularity: "1" }); },
   image(id) { return this.call("GET", "image", { id, granularity: "1" }); },
 };
 
 /* Codex cache: the article list and every opened article stay on the phone for offline use. */
 const Codex = {
-  list: [], syncedAt: 0, worldId: "", worldTitle: "",
+  list: [], history: [], syncedAt: 0, worldId: "", worldTitle: "",
   async load() {
     const o = (await DB.get("wa.list").catch(() => null)) || {};
-    this.list = o.list || []; this.syncedAt = o.syncedAt || 0; this.worldId = o.worldId || ""; this.worldTitle = o.worldTitle || "";
+    this.list = o.list || []; this.history = o.history || []; this.syncedAt = o.syncedAt || 0; this.worldId = o.worldId || ""; this.worldTitle = o.worldTitle || "";
   },
   async sync(onProgress) {
     const info = await WA.relayInfo();
@@ -474,9 +485,26 @@ const Codex = {
     const workers = Array.from({ length: 3 }, async () => { while (todo.length) await one(todo.shift()); });
     await Promise.all(workers);
     this.list = list.filter(e => !e.hidden);
+    /* The timeline needs relay version 3. An older relay simply means no timeline entries. */
+    if (info && int(info.version, 0) >= 3) {
+      try { this.history = await this.syncHistory(worldId, onProgress); } catch (err) { if (!this.history) this.history = []; }
+    }
     this.syncedAt = Date.now(); this.worldId = worldId; this.worldTitle = (info && info.worldTitle) || this.worldTitle;
-    await DB.set("wa.list", { list: this.list, syncedAt: this.syncedAt, worldId, worldTitle: this.worldTitle });
+    await DB.set("wa.list", { list: this.list, history: this.history || [], syncedAt: this.syncedAt, worldId, worldTitle: this.worldTitle });
     return this.list;
+  },
+  async syncHistory(worldId, onProgress) {
+    const raw = (await WA.listHistories(worldId)).filter(h => h && h.id && h.title).slice(0, 400);
+    const old = new Map((this.history || []).map(h => [h.id, h]));
+    const out = []; const todo = raw.slice(); let done = 0;
+    const one = async h => {
+      const upd = stamp(h.updateDate); const prev = old.get(h.id);
+      if (prev && prev.upd && prev.upd === upd) out.push(prev);
+      else { try { const d = await WA.history(h.id); out.push(historyEntry(d, upd)); } catch (e) { if (!e.hidden) out.push(historyEntry(h, upd)); } }
+      done++; if (onProgress) onProgress(`Timeline ${done}/${raw.length}`);
+    };
+    await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) await one(todo.shift()); }));
+    return out;
   },
   async cached(id) { return DB.get("wa.art." + id).catch(() => null); },
   async fetch(id) {
@@ -493,6 +521,16 @@ const Codex = {
   },
 };
 
+/* One timeline entry, kept small: its date, a short text and the article it points to (if any). */
+function historyEntry(h, upd) {
+  const yr = v => (v == null || v === "" ? null : isFinite(+v) ? +v : null);
+  const year = yr(h.year) ?? yr(h.startingYear) ?? yr(h.date && h.date.year);
+  const art = [h.article, h.relatedArticle, h.mainArticle].find(x => x && typeof x === "object" && x.id);
+  return { id: String(h.id), title: String(h.title || ""), upd: upd || "", year, month: yr(h.month), day: yr(h.day), endYear: yr(h.endingYear) ?? yr(h.endYear),
+    when: typeof h.displayDate === "string" ? bbToText(h.displayDate) : "", sig: String(h.significance || h.importance || ""),
+    text: bbToText(h.content || h.fullcontent || h.excerpt || "").slice(0, 700), art: art ? String(art.id) : "",
+    era: h.era && h.era.title ? String(h.era.title) : "" };
+}
 function stamp(v) { if (!v) return ""; if (typeof v === "string" || typeof v === "number") return String(v); return String(v.date || v.timestamp || JSON.stringify(v)); }
 function coverId(a) { const c = a && (a.cover || a.portrait); return c && typeof c === "object" && c.id != null ? String(c.id) : ""; }
 /* What an article links to (as [field, id, title, template]) and its short text fields, for grouping and filters. */
@@ -523,10 +561,13 @@ const Images = {
   /* Fills every picture placeholder inside an element. Pictures that can't be found are removed quietly. */
   fill(root) {
     root.querySelectorAll("[data-img]").forEach(async el => {
-      const u = await this.url(el.dataset.img);
-      if (!u) { el.remove(); return; }
-      const img = document.createElement("img"); img.src = u; img.alt = ""; img.loading = "lazy"; img.className = "waimg";
-      img.onerror = () => img.remove(); el.replaceWith(img);
+      const id = el.dataset.img; if (!id) return; el.removeAttribute("data-img");
+      const u = await this.url(id);
+      // Tiles keep their emblem when there's no picture; pictures in articles just disappear.
+      if (!u) { if (!el.hasAttribute("data-keep")) el.remove(); return; }
+      const img = document.createElement("img"); img.src = u; img.alt = ""; img.loading = "lazy";
+      img.className = (el.className.replace(/\bwaimgph\b/, "").trim() + " waimg").trim();
+      img.onerror = () => { if (el.hasAttribute("data-keep")) img.replaceWith(el); else img.remove(); }; el.replaceWith(img);
     });
   },
 };
